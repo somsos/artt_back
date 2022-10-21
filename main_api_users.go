@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -38,13 +37,16 @@ func main() {
 	orders.LinkDependencies(dbHelper, emailSender, logger, constants)
 	home.LinkDependencies(&constants)
 
-	if constants.IsLocal() {
-		gin.SetMode(gin.DebugMode)
-	} else if constants.IsProduction() {
-		gin.SetMode(gin.ReleaseMode)
-	} else {
-		panic(fmt.Sprintf("env '%v' not defined, required: [%v]", constants.Env, constants.AvalaibleEnviroments()))
-	}
+	gin.SetMode(gin.DebugMode)
+	/*
+		if constants.IsLocal() {
+			gin.SetMode(gin.DebugMode)
+		} else if constants.IsProduction() {
+			gin.SetMode(gin.ReleaseMode)
+		} else {
+			panic(fmt.Sprintf("env '%v' not defined, required: [%v]", constants.Env, constants.AvalaibleEnviroments()))
+		}
+	*/
 
 	router := gin.Default()
 	gin.DisableConsoleColor()

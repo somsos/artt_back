@@ -48,14 +48,16 @@ fi
 if [ $env == "test" ]; then
   echo "====== for linux"
 
-  docker run --rm \
-    --name go_builder \
-    -v /$SCRIPTPATH:/src \
-    -v /$dist_directory:/dist \
-    -v /$SCRIPTPATH/pkg_lin:/go/pkg \
-    -w //src \
-    golang:1.18.5 \
-    env CGO_ENABLED=0 go build -v -o //dist/$exe_filename .
+#  docker run --rm \
+#    --name go_builder \
+#    -v /$SCRIPTPATH:/src \
+#    -v /$dist_directory:/dist \
+#    -v /$SCRIPTPATH/pkg_lin:/go/pkg \
+#    -w //src \
+#    golang:1.18.5 \
+#    env CGO_ENABLED=0 go build -v -o //dist/$exe_filename .
+
+  env GOOS="linux" GOARCH="amd64" go build -o $dist_directory/$exe_filename .
 
 fi
 

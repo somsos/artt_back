@@ -26,13 +26,15 @@ func (dbHelper *DBHelper) Connect(constants Constants, loggerPrinter *log.Logger
 	)
 
 	var addOns = ""
-	if constants.IsProduction() {
-		addOns = "sslmode=require"
-	} else if constants.IsLocal() {
-		addOns = "sslmode=disable"
-	} else {
-		log.Panicf("Enviroment '%v' not defined, available: %v", constants.Env, constants.AvalaibleEnviroments())
-	}
+	/*
+		if constants.IsProduction() {
+			addOns = "sslmode=require"
+		} else if constants.IsLocal() {
+			addOns = "sslmode=disable"
+		} else {
+			log.Panicf("Enviroment '%v' not defined, available: %v", constants.Env, constants.AvalaibleEnviroments())
+		}
+	*/
 
 	dsn := fmt.Sprintf("host=%v user=%v password=%v dbname=%v port=%v TimeZone=%v "+addOns,
 		constants.DatabaseCredentials.host,

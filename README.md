@@ -2,6 +2,7 @@
 
 - [Tienda](#tienda)
   - [TODO](#todo)
+  - [Useful commands](#useful-commands)
   - [SPA: Panel de administracion](#spa-panel-de-administracion)
   - [API](#api)
     - [Api Usuarios = Auth](#api-usuarios--auth)
@@ -23,6 +24,20 @@
 1, Refactorizar para uso de commons mas adecuado
 2, Refactorizar para uso de constantes cumunes
 
+## Useful commands
+
+1, Compile on windows for linux
+
+```r
+env GOOS="linux" GOARCH="amd64" go build -o server_app_z1.exe .
+```
+
+2, Upload file to server
+
+```r
+scp -r -P22 ./server_app_xx.exe admin@139.144.231.244:/home/admin
+```
+
 ## SPA: Panel de administracion
 
 Peticion con el navegador
@@ -31,6 +46,7 @@ Peticion con el navegador
 #Use in the browser
 http://192.168.1.81:80/api/admin
 ```
+
 
 ## API
 

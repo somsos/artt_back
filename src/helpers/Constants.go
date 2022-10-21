@@ -85,8 +85,8 @@ func (c *Constants) loadPaymantInfo() {
 
 func (c *Constants) loadDBCredentials() {
 	c.DatabaseCredentials.host = os.Getenv("DB_HOST")
-	c.DatabaseCredentials.user = os.Getenv("USER")
-	c.DatabaseCredentials.pass = os.Getenv("PASS")
+	c.DatabaseCredentials.user = os.Getenv("DB_USER")
+	c.DatabaseCredentials.pass = os.Getenv("DB_PASS")
 	c.DatabaseCredentials.port = os.Getenv("DB_PORT")
 	c.DatabaseCredentials.dbname = os.Getenv("DB_NAME")
 	c.DatabaseCredentials.timezone = os.Getenv("TIMEZONE")
