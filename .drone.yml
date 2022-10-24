@@ -6,13 +6,17 @@ steps:
   - name: backend
     image: golang:1.19.2-alpine3.16
     volumes:
-      - name: golang-dist
+      - name: dist-folder
         path: /tmp/temporal-golang-dist
     commands:
-      #      - env GOOS="linux" GOARCH="amd64" go build -o /tmp/temporal-golang-dist/app_server.exe .
-      - sh test_drone_pipeline.sh /tmp/temporal-golang-dist/hi_there_1.txt
+      - sh build_backend_script.sh \
+        --env test \
+        --dist_directory /tmp/temporal-golang-dist \
+        --exe_filename server_app.exe \
+        --target_os linux \
+        --target_arq amd64
 
 volumes:
-  - name: golang-dist
+  - name: dist-folder
     host:
-      path: /home/admin/golang-dist
+      path: /home/admin/dist

@@ -1,13 +1,19 @@
 #!/bin/bash
 set -e 
 
+# example of use
+# build_backend_script.sh --env test --dist_directory ./some_path/ --exe_filename server_app.exe
+
+
 echo "=== backend building start"
 
 SCRIPTPATH="$( cd "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
 
 env=${env:-null}
 dist_directory=${dist_directory:-null}
-exe_filename=${dist_directory:-null}
+exe_filename=${exe_filename:-null}
+target_os=${target_os:-null}
+target_arq=${target_arq:-null}
 
 while [ $# -gt 0 ]; do
    if [[ $1 == *"--"* ]]; then
@@ -20,6 +26,16 @@ done
 
 if [ "$env" == "null" ]; then
   echo "--env: enviroment required"
+  exit 1
+fi
+
+if [[ "$target_os" == "null" || ( $target_os != "windows" && $target_os != "linux" ) ]]; then
+  echo "Error: required --target_os (target operative system) options: [linux, windows]"
+  exit 1
+fi
+
+if [[ "$target_arq" == "null" || ( $target_arq != "amd64" && $target_arq != "386" ) ]]; then
+  echo "Error: required --target_arq (target arquitecture) options: [amd64, 386]"
   exit 1
 fi
 
@@ -39,37 +55,28 @@ if [ "$dist_directory" == "null" ]; then
   exit 1
 fi
 
-
-if ! [ -d $APP_DIR ]; then
-  mkdir -v $APP_DIR
+if touch $dist_directory/$exe_filename
+  then
+    rm $dist_directory/$exe_filename
+  else
+    echo "Error: can not be created the file $dist_directory/$exe_filename"
+    exit 1
 fi
 
 
-if [ $env == "test" ]; then
-  echo "====== for linux"
 
-#  docker run --rm \
-#    --name go_builder \
-#    -v /$SCRIPTPATH:/src \
-#    -v /$dist_directory:/dist \
-#    -v /$SCRIPTPATH/pkg_lin:/go/pkg \
-#    -w //src \
-#    golang:1.18.5 \
-#    env CGO_ENABLED=0 go build -v -o //dist/$exe_filename .
+echo "====== Building exe file..."
+echo "env GOOS="$target_os" GOARCH="$target_arq" go build -v -o $dist_directory/$exe_filename ."
+env GOOS="$target_os" GOARCH="$target_arq" go build -v -o $dist_directory/$exe_filename .
+echo "====== Complented exe Building"
 
-  env GOOS="linux" GOARCH="amd64" go build -o $dist_directory/$exe_filename .
 
-fi
-
-if [ $env == "local" ]; then
-  echo "====== for windows"
-  cd $SCRIPTPATH
-  go build -v -o $dist_directory/$exe_filename $SCRIPTPATH
-fi
 
 echo "====== Coping required files"
 cp -v -r $SCRIPTPATH/templates $dist_directory
 cp -v .env $dist_directory
 cp -v -r data/ $dist_directory
+
+
 
 echo "=== backend building finish"
