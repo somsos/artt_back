@@ -9,7 +9,7 @@ steps:
       - name: dist-folder
         path: /tmp/temporal-golang-dist
     commands:
-      - sh build_backend_script.sh \
+      - bash build_backend_script.sh \
         --env test \
         --dist_directory /tmp/temporal-golang-dist \
         --exe_filename server_app.exe \
