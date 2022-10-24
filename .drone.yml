@@ -9,12 +9,10 @@ steps:
       - name: dist-folder
         path: /tmp/temporal-golang-dist
     commands:
-      - bash build_backend_script.sh \
-        --env test \
-        --dist_directory /tmp/temporal-golang-dist \
-        --exe_filename server_app.exe \
-        --target_os linux \
-        --target_arq amd64
+      - env GOOS="linux" GOARCH="amd64" go build -v -x -o /tmp/temporal-golang-dist/server_app.exe .
+      - cp -v -r ./templates /tmp/temporal-golang-dist/
+      - cp -v ./.env /tmp/temporal-golang-dist/
+      - cp -v -r ./data/ /tmp/temporal-golang-dist/
 
 volumes:
   - name: dist-folder
