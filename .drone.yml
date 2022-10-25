@@ -47,8 +47,8 @@ steps:
 
 ---
 kind: pipeline
-type: exec
-name: start-backend
+type: docker
+name: build
 
 depends_on:
   - build-backend
