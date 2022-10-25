@@ -65,4 +65,4 @@ steps:
     workspace:
       path: /tmp/temporal-golang-dist
     commands:
-      - ls -la
+      - pwd && ls -la
