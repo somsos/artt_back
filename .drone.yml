@@ -1,7 +1,7 @@
 ---
 kind: pipeline
 type: exec
-name: stop-service
+name: stop
 
 clone:
   disable: true
@@ -48,7 +48,7 @@ steps:
 ---
 kind: pipeline
 type: docker
-name: build
+name: start
 
 depends_on:
   - build-backend
