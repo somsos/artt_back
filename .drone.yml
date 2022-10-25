@@ -10,10 +10,9 @@ platform:
 steps:
   - name: stop-backend
     commands:
-      - pwd
-      - whoami
-      - ls -la
-      - echo "hi from pipeline" > zz___.txt
+      - echo "#### Stopping tienda_x container..."
+      - docker stop tienda_x || true
+      - echo "#### Tienda_x Stopped"
 # kind: pipeline
 # type: docker
 # name: default
