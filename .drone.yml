@@ -56,13 +56,17 @@ depends_on:
 clone:
   disable: true
 
+volumes:
+  - name: dist-folder
+    host:
+      path: /home/admin/dist
+
 steps:
   - name: start-service
     image: alpine:3.16
     volumes:
       - name: dist-folder
         path: /tmp/temporal-golang-dist
-    workspace:
-      path: /tmp/temporal-golang-dist
     commands:
+      - cd /tmp/temporal-golang-dist
       - pwd && ls -la
