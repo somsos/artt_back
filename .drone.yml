@@ -41,8 +41,6 @@ steps:
       - cp -v -r ./templates /tmp/temporal-golang-dist/
       - cp -v ./.env /tmp/temporal-golang-dist/
       - cp -v -r ./data/ /tmp/temporal-golang-dist/
-
-steps:
   - name: start-backend
     image: alpine:3.16
     volumes:
