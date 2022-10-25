@@ -13,9 +13,7 @@ platform:
 steps:
   - name: stop-backend
     commands:
-      - echo "#### Stopping tienda_x container..."
       - docker stop tienda_x || true
-      - echo "#### Tienda_x Stopped"
 
 ---
 kind: pipeline
@@ -70,3 +68,4 @@ steps:
     commands:
       - cd /tmp/temporal-golang-dist
       - pwd && ls -la
+      - ./server_app.exe
