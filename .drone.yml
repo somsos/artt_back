@@ -28,7 +28,7 @@ volumes:
       path: /home/admin/dist
 
 depends_on:
-  - stop-service
+  - stop
 
 steps:
   - name: build-backend
@@ -51,7 +51,7 @@ type: docker
 name: start
 
 depends_on:
-  - build-backend
+  - build
 
 clone:
   disable: true
