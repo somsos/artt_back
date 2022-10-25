@@ -3,6 +3,9 @@ kind: pipeline
 type: exec
 name: stop-service
 
+clone:
+  disable: true
+
 platform:
   os: linux
   arch: amd64
@@ -41,6 +44,16 @@ steps:
       - cp -v -r ./templates /tmp/temporal-golang-dist/
       - cp -v ./.env /tmp/temporal-golang-dist/
       - cp -v -r ./data/ /tmp/temporal-golang-dist/
+
+
+kind: pipeline
+type: exec
+name: stop-service
+
+clone:
+  disable: true
+
+steps:
   - name: start-backend
     image: alpine:3.16
     volumes:
@@ -50,4 +63,3 @@ steps:
       path: /tmp/temporal-golang-dist
     commands:
       - ls -la
-      - ./server_app.exe .
