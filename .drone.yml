@@ -51,4 +51,4 @@ steps:
     workspace:
       path: /tmp/temporal-golang-dist
     commands:
-      - /server_app.exe . &
+      - /server_app.exe .
