@@ -13,23 +13,42 @@ steps:
       - echo "#### Stopping tienda_x container..."
       - docker stop tienda_x || true
       - echo "#### Tienda_x Stopped"
-# kind: pipeline
-# type: docker
-# name: default
 
-# steps:
-#   - name: build-backend
-#     image: golang:1.19.2-alpine3.16
-#     volumes:
-#       - name: dist-folder
-#         path: /tmp/temporal-golang-dist
-#     commands:
-#       - env GOOS="linux" GOARCH="amd64" go build -v -x -o /tmp/temporal-golang-dist/server_app.exe .
-#       - cp -v -r ./templates /tmp/temporal-golang-dist/
-#       - cp -v ./.env /tmp/temporal-golang-dist/
-#       - cp -v -r ./data/ /tmp/temporal-golang-dist/
+---
+kind: pipeline
+type: docker
+name: default
 
-# volumes:
-#   - name: dist-folder
-#     host:
-#       path: /home/admin/dist
+volumes:
+  - name: dist-folder
+    host:
+      path: /home/admin/dist
+
+depends_on:
+  - stop-service
+
+steps:
+  - name: build-backend
+    image: golang:1.19.2-alpine3.16
+    volumes:
+      - name: dist-folder
+        path: /tmp/temporal-golang-dist
+    commands:
+      - rm -rv /tmp/temporal-golang-dist/templates/
+      - rm -rv /tmp/temporal-golang-dist/data/
+      - rm -v /tmp/temporal-golang-dist/.env
+      - env GOOS="linux" GOARCH="amd64" go build -v -x -o /tmp/temporal-golang-dist/server_app.exe .
+      - cp -v -r ./templates /tmp/temporal-golang-dist/
+      - cp -v ./.env /tmp/temporal-golang-dist/
+      - cp -v -r ./data/ /tmp/temporal-golang-dist/
+
+steps:
+  - name: start-backend
+    image: alpine:3.16
+    volumes:
+      - name: dist-folder
+        path: /tmp/temporal-golang-dist
+    workspace:
+      path: /tmp/temporal-golang-dist
+    commands:
+      - /server_app.exe . &
