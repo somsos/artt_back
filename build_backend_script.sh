@@ -55,14 +55,14 @@ if [ $env == "test" ]; then
     -v /$SCRIPTPATH/pkg_lin:/go/pkg \
     -w //src \
     golang:1.18.5 \
-    env CGO_ENABLED=0 go build -v -o //dist/$exe_filename .
+    env GOOS="linux" GOARCH="amd64" CGO_ENABLED=0 go build -v -o //dist/$exe_filename .
 
 fi
 
 if [ $env == "local" ]; then
-  echo "====== for windows"
+  echo "====== exe for local"
   cd $SCRIPTPATH
-  go build -v -o $dist_directory/$exe_filename $SCRIPTPATH
+  env GOOS="linux" GOARCH="amd64" CGO_ENABLED=0 go build -v -o $dist_directory/$exe_filename $SCRIPTPATH
 fi
 
 echo "====== Coping required files"
