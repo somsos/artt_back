@@ -66,8 +66,8 @@ fi
 
 
 echo "====== Building exe file..."
-echo "env GOOS="$target_os" GOARCH="$target_arq" go build -v -o $dist_directory/$exe_filename ."
-env GOOS="$target_os" GOARCH="$target_arq" go build -v -o $dist_directory/$exe_filename .
+echo "env CGO_ENABLED=0 GOOS="$target_os" GOARCH="$target_arq" go build -v -o $dist_directory/$exe_filename ."
+env CGO_ENABLED=0 GOOS="$target_os" GOARCH="$target_arq" go build -v -o $dist_directory/$exe_filename .
 echo "====== Complented exe Building"
 
 
