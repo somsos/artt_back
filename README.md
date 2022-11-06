@@ -47,7 +47,6 @@ Peticion con el navegador
 http://192.168.1.81:80/api/admin
 ```
 
-
 ## API
 
 ### Api Usuarios = Auth
