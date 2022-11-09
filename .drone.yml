@@ -72,7 +72,7 @@ steps:
 
 services:
 - name: dind_compose
-  image: compose:1.29.2
+  image: docker/compose:1.29.2
   privileged: true
   volumes:
   - name: dockersock
