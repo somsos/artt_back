@@ -45,14 +45,7 @@ steps:
 
 ---
 kind: pipeline
-type: docker
 name: start
-
-depends_on:
-  - build
-
-clone:
-  disable: true
 
 volumes:
   - name: dist-folder
@@ -60,12 +53,29 @@ volumes:
       path: /home/admin/dist
 
 steps:
-  - name: start-service
-    image: alpine:3.16
-    volumes:
-      - name: dist-folder
-        path: /tmp/temporal-golang-dist
-    commands:
-      - cd /tmp/temporal-golang-dist
-      - pwd && ls -la
-      - ./server_app.exe
+- name: start_web_server
+  image: compose:1.29.2
+  volumes:
+  - name: dockersock
+    path: /var/run
+  - name: dist-folder
+    path: /usr/bin/tiendax
+  commands:
+  - sleep 5 # give docker enough time to start
+  - docker run --rm --detach \
+      publish 80:80 \
+      workdir /usr/bin/tiendax \
+      name tiendax_web_server \
+      network tiendax_net \
+      alpine:3.13.3 \
+      ./server_app.exe
+
+services:
+- name: dind_compose
+  image: compose:1.29.2
+  privileged: true
+  volumes:
+  - name: dockersock
+    path: /var/run
+
+
