@@ -62,13 +62,7 @@ steps:
     path: /usr/bin/tiendax
   commands:
   - sleep 5 # give docker enough time to start
-  - docker run --rm --detach \
-      --publish 80:80 \
-      --workdir /usr/bin/tiendax \
-      --name tiendax_web_server \
-      --network tiendax_net \
-      alpine:3.13.3 \
-      ./server_app.exe
+  - docker run --rm --detach --publish 80:80 --workdir /usr/bin/tiendax --name tiendax_web_server --network tiendax_net alpine:3.13.3 ./server_app.exe
 
 services:
 - name: docker
