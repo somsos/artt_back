@@ -1,4 +1,5 @@
 *.exe
 *.db
 public/
-pkg_lin/
+dist/
+backups/
