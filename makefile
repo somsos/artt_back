@@ -7,7 +7,6 @@ back_create_backup:
 	tar -czf ./backups/$(current_date)-backup-backend.tar.gz ./dist
 
 back_build_for_alpine:
-	make back_create_backup
 
 	rm -f -r -v ./dist/
 	mkdir ./dist
