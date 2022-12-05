@@ -10,7 +10,7 @@ current_date = $(shell date "+%FT%H-%M-%S")
 
 back_create_backup:
 	mkdir $(path_project)/backups || true
-	tar -czf $(path_project)/backups/$(current_date)-backup-backend.tar.gz $(path_project)
+	tar -czf --exclude='**/node_modules/*' $(path_project)/backups/$(current_date)-backup-backend.tar.gz $(path_project)
 
 back_build_for_alpine:
 
