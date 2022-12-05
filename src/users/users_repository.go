@@ -45,7 +45,12 @@ func (UserRepository) findUserById(id uint) *UserModel {
 }
 
 func (ur UserRepository) findByEmail(email string) (userFinded *UserModel) {
-	dbHelper.DB.Preload(clause.Associations).Where("Email = ?", email).Last(&userFinded)
+
+	tx := dbHelper.DB.Preload(clause.Associations).Where("Email = ?", email).Last(&userFinded)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding user by email"})
+	}
+
 	if userFinded.ID == 0 || userFinded.Email == "" {
 		return nil
 	}
