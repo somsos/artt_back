@@ -47,7 +47,7 @@ back_start:
 		-p $(PORT):$(PORT) \
 		--network artt_net \
 		alpine:3.16 \
-		sh -c 'echo "192.168.1.93     artesaniastlaxco_local.com" >> /etc/hosts && ./$(exe_name)'
+		./$(exe_name)
 	
 
 back_stop:
