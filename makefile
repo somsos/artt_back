@@ -35,7 +35,7 @@ back_build_for_alpine:
 	
 	mkdir $(path_dist) || true
 	cp -v ./$(exe_name) $(path_dist)/$(exe_name)
-	cp -v ./docker.env $(path_dist)/.env
+	cp -v ./.env $(path_dist)/.env
 	cp -v -r ./data $(path_dist)
 	cp -v -r ./templates $(path_dist)
 
