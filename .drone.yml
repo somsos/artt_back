@@ -24,5 +24,13 @@ steps:
       - make back_build_for_alpine
 
   - name: back_start
+    environment:
+      D_DB_USER:
+        from_secret: D_DB_USER
+      D_DB_PASS:
+        from_secret: D_DB_PASS
+      D_SMTP_PASSWORD:
+        from_secret: D_SMTP_PASSWORD
     commands:
+      - echo -e "\r\nDB_USER=$D_DB_USER\r\nDB_PASS=$D_DB_PASS\r\nSMTP_PASSWORD=$D_SMTP_PASSWORD\r\n" >> .env
       - make back_start
