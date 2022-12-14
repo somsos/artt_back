@@ -18,6 +18,7 @@ import (
 )
 
 func main() {
+
 	//Get enviroment
 	constants := helpers.Constants{}
 	constants.LoadConstants()
@@ -71,6 +72,9 @@ func main() {
 		}
 	}(),
 	)
+
+	//redirect no-www to www
+	router.Use(helpers.RedirectToWWW(logger, constants))
 
 	router.Static("/admin", "./public/admin-spa")
 	router.Static(constants.StaticFolder, "./public/static_"+constants.StaticResourcesVersion)
