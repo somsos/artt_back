@@ -48,9 +48,27 @@ type PaymentInfomation struct {
 	Concept  string
 }
 
-func (c *Constants) LoadConstants() {
+func (*Constants) getWhatEnvFileUse() string {
+	host_type := os.Getenv("ARTT_HOST")
+	if host_type == "" {
+		panic("enviroment variable ARTT_HOST not found please define it with 'export ARTT_HOST=\"local or remote\"' ")
+	}
 
-	err := godotenv.Load(".env")
+	if host_type != "local" && host_type != "remote" {
+		panic("enviroment variable ARTT_HOST expected \"local\" or \"remote\" and got: " + host_type)
+	}
+
+	if host_type == "local" {
+		return "local.env"
+	} else {
+		return ".env"
+	}
+}
+
+func (c *Constants) LoadConstants() {
+	envFile := c.getWhatEnvFileUse()
+
+	err := godotenv.Load(envFile)
 	if err != nil {
 		log.Fatalf("Some error occured. Err: %s", err)
 	}
