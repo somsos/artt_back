@@ -43,6 +43,7 @@ back_build_for_alpine:
 back_start:
 #Warning: duplicated, if you will change here change also in makefile of front
 	docker run --detach --rm --name $(name_container) \
+		-e ARTT_HOST=remote \
 		-v $(path_dist):/dist \
 		-w /dist \
 		-p $(PORT):$(PORT) \
