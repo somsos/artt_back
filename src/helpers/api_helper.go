@@ -5,7 +5,9 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io/ioutil"
+	"log"
 	"mime/multipart"
+	"net/http"
 	"strconv"
 	"strings"
 	"users_api/src/crypto"
@@ -122,5 +124,22 @@ func (ApiHelper) ShowImageInBase64(c *gin.Context, imageBase64 string) {
 	_, err2 := c.Writer.Write(imagebytes)
 	if err2 != nil {
 		panic("Displaying image error")
+	}
+}
+
+func RedirectToWWW(l *log.Logger, constants Constants) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		parts := strings.Split(c.Request.Host, ".")
+		if parts[0] != "www" {
+			l.Println("Redirect no-www to www")
+			// don't forgget that constants.DatabaseCredentials.host already have the www
+			redirectTo := "http://" + constants.DatabaseCredentials.host + ":" + constants.Port + c.Request.URL.Path
+			toRender := "<!DOCTYPE html><html><script> location.href = '" + redirectTo + "'; </script><body>Redirect...</body></html>"
+			data := []byte(toRender)
+			c.Data(http.StatusPermanentRedirect, "text/html", data)
+			c.Abort()
+		}
+
+		//
 	}
 }
