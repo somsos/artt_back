@@ -9,6 +9,7 @@ import (
 )
 
 type Constants struct {
+	Url                    string
 	Domain                 string
 	SiteName               string
 	Port                   string
@@ -73,6 +74,7 @@ func (c *Constants) LoadConstants() {
 		log.Fatalf("Some error occured. Err: %s", err)
 	}
 	c.Env = os.Getenv("ENV")
+	c.Url = os.Getenv("URL")
 
 	c.loadRoutesInfoInfo()
 	c.loadDBCredentials()
