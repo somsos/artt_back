@@ -118,5 +118,9 @@ func main() {
 	home.AddSsrRoutes(router, &templates)
 	router.HTMLRender = helpers.CreateHTMLRenderHelper(templates, constants)
 
-	router.Run(constants.Domain + ":" + constants.Port)
+	cert := "/etc/letsencrypt/live/www.artesaniastlaxco.com/fullchain.pem"
+	key := "/etc/letsencrypt/live/www.artesaniastlaxco.com/privkey.pem"
+	url := constants.Domain + ":" + constants.Port
+
+	router.RunTLS(url, cert, key)
 }
