@@ -6,13 +6,13 @@
     "https://example.com/photos/4x3/photo.jpg",
     "https://example.com/photos/16x9/photo.jpg"
   ],
-  "name": "Tienda De Mario",
+  "name": "Artesanias Tlaxco",
   "founder": "Mario Marquez V.",
   "keywords": "tlaxco, tlaxcala, artesanias",
-  "description": "tienda online de productos producidos en tlaxco",
-  "url": "soporte@artesaniastlaxco.com",
+  "description": "Venta de artesanias producidas en tlaxco",
+  "url": "www.artesaniastlaxco.com",
   "telephone": "556-748-76-00",
-  "email": "mario51marquez@gmail.com",
+  "email": "soporte@artesaniastlaxco.com",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Gabriel M. Hernandez #12",
