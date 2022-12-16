@@ -118,8 +118,8 @@ func main() {
 	home.AddSsrRoutes(router, &templates)
 	router.HTMLRender = helpers.CreateHTMLRenderHelper(templates, constants)
 
-	cert := "/artt/secrets/fullchain.pem"
-	key := "/artt/secrets/privkey.pem"
+	cert := "/artt/secrets/fullchain1.pem"
+	key := "/artt/secrets/privkey1.pem"
 	url := constants.Domain + ":" + constants.Port
 
 	router.RunTLS(url, cert, key)

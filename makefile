@@ -9,6 +9,7 @@ path_dist = $(path_project)/dist_$(ENV)
 #Warning: duplicated, if you will change here change also in makefile of front
 exe_name = artt_server.exe
 name_container = artt_web_server_$(ENV)
+path_certs = /etc/letsencrypt/archive/www.artesaniastlaxco.com/
 
 current_date = $(shell date "+%Y_%m_%dT%H_%M_%S")
 
@@ -45,6 +46,7 @@ back_start:
 	docker run --detach --rm --name $(name_container) \
 		-e ARTT_HOST=remote \
 		-v $(path_dist):/dist \
+		-v $(path_certs):/artt/secrets \
 		-w /dist \
 		-p $(PORT):$(PORT) \
 		--network artt_net \
