@@ -11,6 +11,7 @@ import (
 type Constants struct {
 	Url                    string
 	Domain                 string
+	Protocol               string
 	SiteName               string
 	Port                   string
 	ApiPrefix              string
@@ -24,6 +25,7 @@ type Constants struct {
 	WebComponentsFolder    string
 	SMTP                   SMTPCredentials
 	PaymentInfo            PaymentInfomation
+	SslInfo                SslInformation
 }
 
 type SMTPCredentials struct {
@@ -47,6 +49,11 @@ type PaymentInfomation struct {
 	Owner    string
 	BankName string
 	Concept  string
+}
+
+type SslInformation struct {
+	Cert string
+	Key  string
 }
 
 func (*Constants) getWhatEnvFileUse() string {
@@ -81,6 +88,7 @@ func (c *Constants) LoadConstants() {
 	c.loadStaticInfo()
 	c.loadPaymantInfo()
 	c.loadSMTPInfo()
+	c.loadSSLInfo()
 
 }
 
@@ -132,9 +140,15 @@ func (c *Constants) loadSMTPInfo() {
 func (c *Constants) loadRoutesInfoInfo() {
 	c.Domain = os.Getenv("DOMAIN")
 	c.Port = os.Getenv("PORT")
+	c.Protocol = os.Getenv("PROTOCOL")
 
 	c.ApiPrefix = "/api"
-	c.BackUrl = "http://" + c.Domain + ":" + c.Port
+	c.BackUrl = c.Protocol + "://" + c.Url + ":" + c.Port
 	c.UrlBlogImage = c.ApiPrefix + "/blogs/%v/image?updatedAt=%v"
 	c.UrlProductImage = c.ApiPrefix + "/products/image/%v?updatedAt=%v"
+}
+
+func (c *Constants) loadSSLInfo() {
+	c.SslInfo.Cert = os.Getenv("SSL_CERT")
+	c.SslInfo.Key = os.Getenv("SSL_KEY")
 }

@@ -133,7 +133,7 @@ func RedirectToWWW(l *log.Logger, constants Constants) gin.HandlerFunc {
 		if parts[0] != "www" {
 			l.Println("Redirect no-www to www")
 			// don't forgget that constants.Url already have the www
-			redirectTo := "http://" + constants.Url + ":" + constants.Port + c.Request.URL.Path
+			redirectTo := "https://" + constants.Url + ":" + constants.Port + c.Request.URL.Path
 			toRender := "<!DOCTYPE html><html><script> location.href = '" + redirectTo + "'; </script><body>Redirect...</body></html>"
 			data := []byte(toRender)
 			c.Data(http.StatusPermanentRedirect, "text/html", data)
