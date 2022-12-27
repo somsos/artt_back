@@ -9,6 +9,7 @@ import (
 )
 
 type Constants struct {
+	AdminUserId            uint
 	Url                    string
 	Domain                 string
 	Protocol               string

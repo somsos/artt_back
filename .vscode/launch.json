@@ -7,6 +7,9 @@
         {
             "name": "Run Local",
             "type": "go",
+            "env": {
+                "ARTT_HOST": "local"
+            },
             "request": "launch",
             "mode": "auto",
             "program": "main_api_users.go"

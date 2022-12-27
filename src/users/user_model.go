@@ -33,6 +33,21 @@ func (u UserModel) CanConfirmOrder() bool {
 	return can
 }
 
+func (u UserModel) HasRols(rolToSearch ...string) bool {
+	if u.ID <= 0 {
+		return false
+	}
+
+	for i := range u.Rols {
+		for k := range rolToSearch {
+			if u.Rols[i].Name == rolToSearch[k] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 type RoleModel struct {
 	gorm.Model
 	Name string `gorm:"unique"`

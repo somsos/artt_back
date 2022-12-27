@@ -48,6 +48,9 @@ func (ur UserRepository) findByEmail(email string) (userFinded *UserModel) {
 
 	tx := dbHelper.DB.Preload(clause.Associations).Where("Email = ?", email).Last(&userFinded)
 	if tx.Error != nil {
+		if tx.Error.Error() == "record not found" {
+			panic(errorss.ErrorResponseModel{HttpStatus: 404, Cause: "Usuario o contraseña incorrectos"})
+		}
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding user by email"})
 	}
 

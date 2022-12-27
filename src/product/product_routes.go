@@ -18,6 +18,7 @@ func LinkDependencies(db *helpers.DBHelper, consts helpers.Constants) {
 
 func AddApiRoutes(r *gin.Engine, prefix string) {
 	r.GET(prefix+"/products", productApi.findAll)
+	r.GET(prefix+"/products-admin", productApi.findByManufacturer)
 	r.POST(prefix+"/products", productApi.add)
 	r.PUT(prefix+"/products", productApi.update)
 	r.DELETE(prefix+"/products/:id", productApi.delete)

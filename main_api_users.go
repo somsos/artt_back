@@ -22,6 +22,7 @@ func main() {
 	//Get enviroment
 	constants := helpers.Constants{}
 	constants.LoadConstants()
+	constants.AdminUserId = 79
 
 	//Create module dependencies
 	logger := log.New(os.Stdout, "\r\n", log.LstdFlags)
@@ -50,7 +51,7 @@ func main() {
 	*/
 
 	router := gin.Default()
-	gin.DisableConsoleColor()
+	//gin.DisableConsoleColor()
 	//router.Use(gzip.DefaultHandler().Gin)
 	gin.DefaultWriter = os.Stdout
 

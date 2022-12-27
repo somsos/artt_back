@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"time"
+	"users_api/src/crypto"
 	"users_api/src/errorss"
 	"users_api/src/helpers"
 	"users_api/src/users"
@@ -13,6 +15,7 @@ import (
 
 type IProductApiHadler interface {
 	findAll(c *gin.Context)
+	findByManufacturer(c *gin.Context)
 	add(c *gin.Context)
 	delete(c *gin.Context)
 	update(c *gin.Context)
@@ -39,11 +42,29 @@ var productServ = ProductService{}
 func (ProductApiHadler) findAll(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
-	allProducts := productServ.findAll()
+	token := apiHelper.GetOptionalToken(c)
+	userLogged := usrServ.FindById(token.IdUser)
+	isAdmin := userLogged.HasRols("admin")
+
+	allProducts := productServ.findAll(isAdmin)
 	c.JSON(http.StatusOK, allProducts)
 }
 
-func (ProductApiHadler) add(c *gin.Context) {
+func (ProductApiHadler) findByManufacturer(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	token := apiHelper.GetRequiredToken(c)
+	userLogged := usrServ.FindById(token.IdUser)
+	if !userLogged.HasRols("products", "admin") {
+		panic(errorss.UnAuthUser)
+	}
+
+	productsOfManu := productServ.findByManufacturer(token.IdUser)
+
+	c.JSON(http.StatusOK, productsOfManu)
+}
+
+func (pah ProductApiHadler) add(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	token := apiHelper.GetRequiredToken(c)
@@ -52,6 +73,8 @@ func (ProductApiHadler) add(c *gin.Context) {
 	}
 
 	productFromReq := getProductFromRequest(c)
+	productFromReq.Manufacturer = token.IdUser
+	pah.ifIsNotAdminUserUnsetAdminProperties(token, productFromReq)
 
 	saved := productServ.save(productFromReq)
 
@@ -62,28 +85,25 @@ func (ProductApiHadler) delete(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	token := apiHelper.GetRequiredToken(c)
-	if !usrServ.CheckRol([]string{"products", "admin"}, token) {
-		panic(errorss.UnAuthUser)
-	}
+	userLogged := usrServ.FindById(token.IdUser)
 
 	id := apiHelper.GetIntParam(c, "id")
 
-	deleted := productServ.delete(id)
+	deleted := productServ.delete(id, userLogged)
 
 	showProduct(c, deleted)
 }
 
-func (ProductApiHadler) update(c *gin.Context) {
+func (pah ProductApiHadler) update(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	token := apiHelper.GetRequiredToken(c)
-	if !usrServ.CheckRol([]string{"products", "admin"}, token) {
-		panic(errorss.UnAuthUser)
-	}
+	userLogged := usrServ.FindById(token.IdUser)
 
 	productFromReq := getProductFromRequest(c)
+	pah.ifIsNotAdminUserUnsetAdminProperties(token, productFromReq)
 
-	updated := productServ.update(productFromReq)
+	updated := productServ.update(productFromReq, userLogged)
 
 	showProduct(c, updated)
 }
@@ -170,6 +190,13 @@ func (pah ProductApiHadler) bindComment(c *gin.Context) Comment {
 	}
 
 	return commentReceived
+}
+
+func (ProductApiHadler) ifIsNotAdminUserUnsetAdminProperties(token *crypto.TokenModel, product *ProductModel) {
+	if !usrServ.CheckRol([]string{"admin"}, token) {
+		//if is not admin user he can't set IsHiddenAdmin
+		product.IsHiddenAdmin = time.Time{}
+	}
 }
 
 // likes
