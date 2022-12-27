@@ -115,8 +115,14 @@ func (ProductRepository) delete(toDelete *ProductModel) *ProductModel {
 
 func (ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel {
 	dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Updates(&newInfo)
-	if newInfo.OnHomeScreen.Year() == 1 {
+	if newInfo.OnHomeScreen.IsZero() {
 		dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Update("on_home_screen", nil)
+	}
+	if newInfo.IsHidden.IsZero() {
+		dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Update("is_hidden", nil)
+	}
+	if newInfo.IsHiddenAdmin.IsZero() {
+		dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Update("is_hidden_admin", nil)
 	}
 	newInfo.ID = oldInfo.ID
 	return newInfo
@@ -202,7 +208,7 @@ func (ps ProductRepository) removeLike(idProduct int, idUser int) int {
 	return len(allLikes)
 }
 
-//=========comment
+// =========comment
 func (ProductRepository) findAllCommentsOfProduct(idProduct int) (comments []Comment) {
 	dbHelper.DB.Where("id_target = ?", idProduct).Find(&comments)
 	return comments

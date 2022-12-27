@@ -1,7 +1,9 @@
 package product
 
 import (
+	"fmt"
 	"users_api/src/errorss"
+	"users_api/src/users"
 )
 
 type ProductService struct{}
@@ -10,14 +12,24 @@ var productDao = ProductRepository{}
 
 const _ANON_USER_ID = 1
 
-func (ProductService) findAll() (all *[]ProductModel) {
-	all = productDao.findAll("")
+func (ProductService) findAll(isAdmin bool) (all *[]ProductModel) {
+	filters := ""
+	if isAdmin == false {
+		filters = "is_hidden IS NULL AND is_hidden_admin IS NULL"
+	}
+
+	all = productDao.findAll(filters)
 	return all
 }
 
 func (ProductService) FindOnHomeScreen() (all *[]ProductModel) {
 	all = productDao.findAll("on_home_screen IS NOT NULL")
 	return all
+}
+
+func (ProductService) findByManufacturer(idUser uint) *[]ProductModel {
+	byManufacturer := productDao.findAll("manufacturer = " + fmt.Sprint(idUser))
+	return byManufacturer
 }
 
 func (ProductService) save(toSave *ProductModel) (saved *ProductModel) {
@@ -61,24 +73,42 @@ func (ProductService) deleteImageIdImage(idImage int) (finded *ProductImage) {
 	return finded
 }
 
-func (ps ProductService) update(newInfo *ProductModel) (updated *ProductModel) {
+func (ps ProductService) update(newInfo *ProductModel, authUser *users.UserModel) (updated *ProductModel) {
 	if newInfo.ID <= 0 {
 		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "id required and must be greater than 0"})
 	}
 
 	oldInfo := ps.findById(newInfo.ID)
 
+	isAdmin := authUser.HasRols("admin")
+	isOwner := authUser.ID == oldInfo.Manufacturer
+
+	if isAdmin == false && isOwner == false {
+		panic(errorss.UnAuthUser)
+	}
+
 	// avoid updates not wanted
 	newInfo.ID = 0
 	newInfo.Images = nil
 	newInfo.Likes = 0
+	if isAdmin == false {
+		newInfo.IsHiddenAdmin = oldInfo.IsHiddenAdmin
+	}
+
 	updated = productDao.update(oldInfo, newInfo)
 
 	return updated
 }
 
-func (ps ProductService) delete(id int) (deleted *ProductModel) {
+func (ps ProductService) delete(id int, authUser *users.UserModel) (deleted *ProductModel) {
 	toDel := ps.findById(id)
+
+	isAdmin := authUser.HasRols("admin")
+	isOwner := authUser.ID == toDel.Manufacturer
+
+	if isAdmin == false && isOwner == false {
+		panic(errorss.UnAuthUser)
+	}
 
 	deleted = productDao.delete(toDel)
 	return deleted

@@ -19,6 +19,9 @@ type ProductModel struct {
 	CommentCount   int            `json:"commentCount" gorm:"-:all"`
 	CommentsRating float32        `json:"commentsRating" gorm:"-:all"`
 	DeletedAt      gorm.DeletedAt `json:"-"`
+	Manufacturer   uint           `json:"manufacturer"`
+	IsHidden       time.Time      `json:"isHidden,omitempty"`
+	IsHiddenAdmin  time.Time      `json:"isHiddenAdmin,omitempty"`
 	/*
 		category
 			material

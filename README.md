@@ -44,7 +44,7 @@ Peticion con el navegador
 
 ```r
 #Use in the browser
-http://192.168.1.81:80/api/admin
+http://www.artesaniastlaxco_local.com:8000/api/admin
 ```
 
 ## API
@@ -54,7 +54,7 @@ http://192.168.1.81:80/api/admin
 1, get all users
 
 ```r
-curl http://192.168.1.81:80/api/users \
+curl http://www.artesaniastlaxco_local.com:8000/api/users \
     --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDUyMTQ0ODMsImp0aSI6Ijc5In0.jfiR0soCJat9zn1d1grNERc3_BW39vtz41b9qDoxyq4" \
     | json_pp
 ```
@@ -62,7 +62,7 @@ curl http://192.168.1.81:80/api/users \
 2, Add user
 
 ```r
-curl http://192.168.1.81:80/api/users \
+curl http://www.artesaniastlaxco_local.com:8000/api/users \
     --header "Content-Type: application/json" \
     --request "POST" \
     --data '{ "email": "mario1@email.com", "password": "mario1" }'
@@ -71,7 +71,7 @@ curl http://192.168.1.81:80/api/users \
 3, Get user by id
 
 ```r
-curl http://192.168.1.81:80/api/users/80 \
+curl http://www.artesaniastlaxco_local.com:8000/api/users/80 \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDMyMjQ0ODIsImp0aSI6Ijc5In0.1tLAnb-bsj7uJ0YREcNZoMf6MxXezvC5JGfggn9HxzI" \
   | json_pp
 ```
@@ -79,7 +79,7 @@ curl http://192.168.1.81:80/api/users/80 \
 4, Update user
 
 ```r
-curl http://192.168.1.81:80/api/users \
+curl http://www.artesaniastlaxco_local.com:8000/api/users \
     --include \
     --request "PUT" \
     --header "Content-Type: application/json" \
@@ -90,24 +90,25 @@ curl http://192.168.1.81:80/api/users \
 5, Delete user
 
 ```r
-curl http://192.168.1.81:80/api/users/80 --request "DELETE" \
+curl http://www.artesaniastlaxco_local.com:8000/api/users/80 --request "DELETE" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDMyMjQ0ODIsImp0aSI6Ijc5In0.1tLAnb-bsj7uJ0YREcNZoMf6MxXezvC5JGfggn9HxzI"
 ```
 
 6, Activate user
 
 ```r
-curl http://192.168.1.81:80/api/users/1/activate/XXX
+curl http://www.artesaniastlaxco_local.com:8000/api/users/1/activate/XXX
 ```
 
 7, Login
 
 ```r
-curl http://192.168.1.81:80/api/users/login \
+curl http://www.artesaniastlaxco_local.com:8000/api/users/login \
   --include \
   --header "Content-Type: application/json" \
   --request "POST" \
-  --data '{ "email": "mario2@email.com", "password": "mario2" }'
+  --data '{ "email": "mario3@email.com", "password": "mario3" }'
+
 ```
 
 ### Api Productos
@@ -115,7 +116,7 @@ curl http://192.168.1.81:80/api/users/login \
 1, get All products
 
 ```r
-curl http://192.168.1.81:80/api/products \
+curl http://www.artesaniastlaxco_local.com:8000/api/products \
   --request "GET" | json_pp
 ```
 
@@ -124,7 +125,7 @@ curl http://192.168.1.81:80/api/products \
 - id product will be ignored
 
 ```r
-curl http://192.168.1.81:80/api/products \
+curl http://www.artesaniastlaxco_local.com:8000/api/products \
   --request "POST" \
   --include \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTcxNzU4NjAsImp0aSI6Ijc5In0.F-PyYWdcBkbY-xIprWwFpH57tBjl2xRTuSgmI-F4S8s" \
@@ -136,19 +137,19 @@ curl http://192.168.1.81:80/api/products \
 - In the payload the id product is required
 
 ```r
-curl http://192.168.1.81:80/api/products \
+curl http://www.artesaniastlaxco_local.com:8000/api/products \
   --request "PUT" \
   --include \
-  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDUyNDM0NjEsImp0aSI6IjgyIn0.zTMVlrAwRMpaKtXqUu1-foFwqXaWdvYNlU8C05VLCHY" \
-  --data '{ "id": 3, "name":"Producto 33", "price":200.33, "image":"Some.33", "description":"Some product description 3" }'
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NzIwNDc4NTIsImp0aSI6IjEwMSJ9.BhgDcDbrun5fv1yEdSIndIJNj2M5vegst_gCirH6Zm4" \
+  --data '{ "id": 3, "name":"Producto 33", "price":200, "image":"Some.33", "description":"Some product description 3" }'
 ```
 
 4, delete a product by id
 
 ```r
-curl http://192.168.1.81:80/api/products/3 \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/3 \
   --request "DELETE" \
-  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDUyNDM0NjEsImp0aSI6IjgyIn0.zTMVlrAwRMpaKtXqUu1-foFwqXaWdvYNlU8C05VLCHY" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NzIwNDc4NTIsImp0aSI6IjEwMSJ9.BhgDcDbrun5fv1yEdSIndIJNj2M5vegst_gCirH6Zm4" \
   --include
 ```
 
@@ -158,8 +159,20 @@ curl http://192.168.1.81:80/api/products/3 \
   automatically if it has to romove or add.
 
 ```r
-curl http://192.168.1.81:80/api/products/1/onHomeScreen --request "PUT" \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/1/onHomeScreen --request "PUT" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjE2NjE5ODUsImp0aSI6Ijc5In0.-g8Dk7ynvbBPugoZSRZ1hww4VuxIf5EFxni6Jph1mq8" 
+
+```
+
+6, Get products by manufacturer
+
+- jwt required
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/products-admin \
+  --request "GET" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NzE4NDczNTIsImp0aSI6IjEwMSJ9.XFx8xOzy48yneV9sgpyY2VmIKTLEPsJrFHezb2uaQTs" \
+  | json_pp
 
 ```
 
@@ -170,7 +183,7 @@ curl http://192.168.1.81:80/api/products/1/onHomeScreen --request "PUT" \
 - The tokes is optional, where if this is emply the anonymous user will be used
 
 ```r
-curl http://192.168.1.81:80/api/products/4/like \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/4/like \
   --request "POST" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDUyNDM0NjEsImp0aSI6IjgyIn0.zTMVlrAwRMpaKtXqUu1-foFwqXaWdvYNlU8C05VLCHY"
 ```
@@ -180,7 +193,7 @@ curl http://192.168.1.81:80/api/products/4/like \
 - The tokes is optional, where if this is emply the anonymous user will be used
 
 ```r
-curl http://192.168.1.81:80/api/products/1/like \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/1/like \
   --request "DELETE" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDUyNDM0NjEsImp0aSI6IjgyIn0.zTMVlrAwRMpaKtXqUu1-foFwqXaWdvYNlU8C05VLCHY"
 ```
@@ -219,7 +232,7 @@ curl 'http://192.168.1.81/api/products/image/3' \
 1, Add comment to product
 
 ```r
-curl http://192.168.1.81:80/api/products/1/comment \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/1/comment \
   --request "POST" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTg5ODYwNTcsImp0aSI6Ijc5In0.QK0ltvGbTp5V3PoZj-gUiFjHGOPiGYu8n1YU83J1fNQ" \
   --data '{ "IdProduct": 1, "content": "First comment", "rating": 3 }'
@@ -230,7 +243,7 @@ curl http://192.168.1.81:80/api/products/1/comment \
 - required response_to
 
 ```r
-curl http://192.168.1.81:80/api/products/13/comment/14 \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/13/comment/14 \
   --request "POST" \
   --data '{ "content": "First response to product 13 to comment 14" }' \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjQwNjA2NjUsImp0aSI6Ijc5In0.QdLuY-6vWwMYUeeHYkNiFRrHS9RxkDKyiW1i79aorf8"
@@ -239,7 +252,7 @@ curl http://192.168.1.81:80/api/products/13/comment/14 \
 2, Delete comment
 
 ```r
-curl http://192.168.1.81:80/api/products/1/comment/9 \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/1/comment/9 \
   --request "DELETE" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTg5ODYwNTcsImp0aSI6Ijc5In0.QK0ltvGbTp5V3PoZj-gUiFjHGOPiGYu8n1YU83J1fNQ"
 ```
@@ -247,7 +260,7 @@ curl http://192.168.1.81:80/api/products/1/comment/9 \
 3, Get all comments
 
 ```r
-curl http://192.168.1.81:80/api/products/comments \
+curl http://www.artesaniastlaxco_local.com:8000/api/products/comments \
   --request "GET" \
   --header "Token:  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjQwODUzMjQsImp0aSI6Ijc5In0.zLsCmrWSWYxOUFVY1Z5k4ssY27h17jXNMWl4pltlW2Y"
   
@@ -258,13 +271,13 @@ curl http://192.168.1.81:80/api/products/comments \
 1, get all blogs
 
 ```r
-curl http://192.168.1.81:80/api/blogs --request "GET" | json_pp
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs --request "GET" | json_pp
 ```
 
 2, find by id
 
 ```r
-curl http://192.168.1.81:80/api/blogs/2 --request "GET" | json_pp
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs/2 --request "GET" | json_pp
 ```
 
 4, add blog
@@ -272,7 +285,7 @@ curl http://192.168.1.81:80/api/blogs/2 --request "GET" | json_pp
 - id blog will be ignored
 
 ```r
-curl http://192.168.1.81:80/api/blogs --request "POST" \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs --request "POST" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjE4Mjk3MjEsImp0aSI6Ijc5In0.hKTme8DOE65PAoGYKQvb1qLUboNhQaAj4rMkLQPLLyk" \
   --data '{ "title": "Algo 2", "body": "<XX>...</XX><p>...", "abstract": "Some abstract ...", "thumbnail": "data:image/png;base64,xx...==", "author": null, "createdAt": null, "updateAt": null }' \
   | json_pp
@@ -281,7 +294,7 @@ curl http://192.168.1.81:80/api/blogs --request "POST" \
 - Create a blog with onHomeScreen
 
 ```r
-curl http://192.168.1.81:80/api/blogs --request "POST" \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs --request "POST" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjE4Mjk3MjEsImp0aSI6Ijc5In0.hKTme8DOE65PAoGYKQvb1qLUboNhQaAj4rMkLQPLLyk" \
   --data '{ "onHomeScreen": "2022-01-01T01:11:01Z", "title": "Algo 3", "body": "<XX>...</XX><p>...", "abstract": "Some abstract ...", "thumbnail": "data:image/png;base64,xx...==", "author": null, "createdAt": null, "updateAt": null }' \
   | json_pp
@@ -292,7 +305,7 @@ curl http://192.168.1.81:80/api/blogs --request "POST" \
 - The id is required in the json body
 
 ```r
-curl http://192.168.1.81:80/api/blogs --request "PUT" \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs --request "PUT" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjE4Mjk3MjEsImp0aSI6Ijc5In0.hKTme8DOE65PAoGYKQvb1qLUboNhQaAj4rMkLQPLLyk" \
   --data '{ "id": 5, "title": "Algo 333", "body": "<XX>333</XX><p>...", "abstract": "Some abstract 333", "thumbnail": "data:image/png;base64,xx...333" }' \
   | json_pp
@@ -301,7 +314,7 @@ curl http://192.168.1.81:80/api/blogs --request "PUT" \
 - Update just a field, it's required the ID and the field to update
 
 ```r
-curl http://192.168.1.81:80/api/blogs --request "PUT" \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs --request "PUT" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjE4Mjk3MjEsImp0aSI6Ijc5In0.hKTme8DOE65PAoGYKQvb1qLUboNhQaAj4rMkLQPLLyk" \
   --data '{ "id": 5, "onHomeScreen": "2022-01-01T01:13:33Z" }' \
   | json_pp
@@ -310,7 +323,7 @@ curl http://192.168.1.81:80/api/blogs --request "PUT" \
 4, delete a blog by id
 
 ```r
-curl http://192.168.1.81:80/api/blogs/3 \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs/3 \
   --request "DELETE" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTExMTY4MTYsImp0aSI6Ijc5In0.7mai9dtJhPEpEMyYBDcEDf_IJ2w0PcPj-JPbEhEPdZs" \
   | json_pp
@@ -324,7 +337,7 @@ Note: The image is addded and updated via base64 in the correspondenting request
 
 ```r
 #Use in the browser
-http://192.168.1.81:80/api/blogs/1/image
+http://www.artesaniastlaxco_local.com:8000/api/blogs/1/image
 ```
 
 #### Blog Likes
@@ -334,7 +347,7 @@ http://192.168.1.81:80/api/blogs/1/image
 - The tokes is optional, where if this is emply the anonymous user will be used
 
 ```r
-curl http://192.168.1.81:80/api/blogs/2/like \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs/2/like \
   --request "POST" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDUyNDM0NjEsImp0aSI6IjgyIn0.zTMVlrAwRMpaKtXqUu1-foFwqXaWdvYNlU8C05VLCHY"
 ```
@@ -344,7 +357,7 @@ curl http://192.168.1.81:80/api/blogs/2/like \
 - The tokes is optional, where if this is emply the anonymous user will be used
 
 ```r
-curl http://192.168.1.81:80/api/blogs/2/like \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs/2/like \
   --request "DELETE" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NDUyNDM0NjEsImp0aSI6IjgyIn0.zTMVlrAwRMpaKtXqUu1-foFwqXaWdvYNlU8C05VLCHY"
 ```
@@ -358,7 +371,7 @@ Only logged user can comment.
 - The id user is get from the token
 
 ```r
-curl http://192.168.1.81:80/api/blogs/1/comment \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs/1/comment \
   --request "POST" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjQ2NjM0OTgsImp0aSI6Ijc5In0.HP_e5OEEkWB4qJMxi2GUqboyoi912JXS_kdDzvYQwzo" \
   --data '{ "IdBlog": 1, "text": "First comment", "rating": 3 }'
@@ -367,7 +380,7 @@ curl http://192.168.1.81:80/api/blogs/1/comment \
 2, Delete comment
 
 ```r
-curl http://192.168.1.81:80/api/blogs/1/comment/9 \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs/1/comment/9 \
   --request "DELETE" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTg5ODYwNTcsImp0aSI6Ijc5In0.QK0ltvGbTp5V3PoZj-gUiFjHGOPiGYu8n1YU83J1fNQ"
 ```
@@ -377,7 +390,7 @@ curl http://192.168.1.81:80/api/blogs/1/comment/9 \
 - required response_to
 
 ```r
-curl http://192.168.1.81:80/api/blogs/13/comment/14 \
+curl http://www.artesaniastlaxco_local.com:8000/api/blogs/13/comment/14 \
   --request "POST" \
   --data '{ "content": "First response to product 13 to comment 14" }' \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjQwNjA2NjUsImp0aSI6Ijc5In0.QdLuY-6vWwMYUeeHYkNiFRrHS9RxkDKyiW1i79aorf8"
@@ -388,7 +401,7 @@ curl http://192.168.1.81:80/api/blogs/13/comment/14 \
 1, Add Order
 
 ```r
-curl http://192.168.1.81:80/api/orders \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders \
   --include \
   --request "POST" \
   --data '{ "id_user": 1, "products": [ { "id_product": 1, "amount": 3 }, { "id_product": 91, "amount": 1 } ] }'
@@ -397,7 +410,7 @@ curl http://192.168.1.81:80/api/orders \
 2, Find by ids
 
 ```r
-curl http://192.168.1.81:80/api/orders/find \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/find \
   --include \
   --request "POST" \
   --data '[1,2,3]'
@@ -406,13 +419,13 @@ curl http://192.168.1.81:80/api/orders/find \
 3, Delete by id
 
 ```r
-curl http://192.168.1.81:80/api/orders/1 --request "DELETE" | json_pp
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1 --request "DELETE" | json_pp
 ```
 
 4, Confirm order
 
 ```r
-curl http://192.168.1.81:80/api/orders/1/confirm \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirm \
   --request "PUT" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUxOTA3MzQsImp0aSI6IjIifQ.tinqy68DlRk2IMpOTwdsgUVOos6-FFL3gQYX3oKg2AE"
   | json_pp
@@ -423,7 +436,7 @@ curl http://192.168.1.81:80/api/orders/1/confirm \
 - admin user required
 
 ```r
-curl http://192.168.1.81:80/api/orders \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders \
   --request "GET" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUzNTkyNzksImp0aSI6Ijc5In0.LjaV5IU3ZcVETZkRssuEpz3gL-FQTUE4GqboJkVvBEM" \
   | json_pp
@@ -434,7 +447,7 @@ curl http://192.168.1.81:80/api/orders \
 - admin user required
 
 ```r
-curl http://192.168.1.81:80/api/orders/1/accept \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/accept \
   --request "PUT" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUxOTA3MzQsImp0aSI6IjIifQ.tinqy68DlRk2IMpOTwdsgUVOos6-FFL3gQYX3oKg2AE" \
   | json_pp
@@ -445,7 +458,7 @@ curl http://192.168.1.81:80/api/orders/1/accept \
 - token required
 
 ```r
-curl http://192.168.1.81:80/api/orders/findByUserLogged \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/findByUserLogged \
   --request "GET" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTYwMTAyMzQsImp0aSI6IjIifQ.wk5HVH6fW4H5Q6xqWz32ACDSq3KGVBKGntYWzRiUSVc" \
   | json_pp
@@ -454,7 +467,7 @@ curl http://192.168.1.81:80/api/orders/findByUserLogged \
 7, get info payment
 
 ```r
-curl http://192.168.1.81:80/api/orders/paymentInfo \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/paymentInfo \
   --request "GET" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjUwMDQ1OTgsImp0aSI6Ijc5In0.V9xqyLx1tuDkmmVsNuRMj8FfwcVcTmJnKGX9PePMe_4" \
   | json_pp
@@ -466,7 +479,7 @@ curl http://192.168.1.81:80/api/orders/paymentInfo \
 
 ```r
 #Use in the browser
-http://192.168.1.81:80/products
+http://www.artesaniastlaxco_local.com:8000/products
 ```
 
 ```r
@@ -479,7 +492,7 @@ http://192.168.1.81/products/nombre-producto-11
 
 ```r
 #Use in the browser
-http://192.168.1.81:80/blogs
+http://www.artesaniastlaxco_local.com:8000/blogs
 ```
 
 ```r

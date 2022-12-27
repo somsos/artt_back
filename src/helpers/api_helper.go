@@ -57,7 +57,7 @@ func (ApiHelper) HandleSSRError(c *gin.Context) {
 
 		if errResp, ok := err.(errorss.ErrorResponseModel); ok {
 			if errResp.HttpStatus == 404 {
-				c.HTML(404, "not-found", nil)
+				c.HTML(404, "not-found", gin.H{"MSG": errResp.Cause})
 			}
 			c.HTML(404, "user-error", nil)
 		} else {
@@ -75,6 +75,7 @@ func (ApiHelper) GetRequiredToken(c *gin.Context) *crypto.TokenModel {
 	}
 	plainToken := headerToken[0]
 	token := crypto.ParseRequiredToken(plainToken)
+
 	return token
 }
 

@@ -29,8 +29,8 @@ type UserService struct {
 
 var userRepo IUserRepository = UserRepository{}
 
-var badCredentials = errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Bad credentials"}
-var userNotFound = errorss.ErrorResponseModel{HttpStatus: 404, Cause: "User not found"}
+var badCredentials = errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Usuario o contraseña incorrectos"}
+var userNotFound = errorss.ErrorResponseModel{HttpStatus: 404, Cause: "Usuario no encontrado"}
 
 func (UserService) findAll() *[]UserModel {
 	return userRepo.findAll()
@@ -121,13 +121,11 @@ func (uServ UserService) isUserActiivated(u *UserModel) bool {
 }
 
 func (uServ UserService) CheckRol(rolToSearch []string, token *crypto.TokenModel) bool {
-	userLogged := usrServ.FindById(token.IdUser)
-	for i := range userLogged.Rols {
-		for k := range rolToSearch {
-			if userLogged.Rols[i].Name == rolToSearch[k] {
-				return true
-			}
-		}
+	if token.IdUser <= 0 {
+		return false
 	}
-	return false
+
+	userLogged := usrServ.FindById(token.IdUser)
+
+	return userLogged.HasRols(rolToSearch...)
 }
