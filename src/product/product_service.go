@@ -23,7 +23,7 @@ func (ProductService) findAll(isAdmin bool) (all *[]ProductModel) {
 }
 
 func (ProductService) FindOnHomeScreen() (all *[]ProductModel) {
-	all = productDao.findAll("on_home_screen IS NOT NULL")
+	all = productDao.findAll("on_home_screen IS NOT NULL AND is_hidden IS NULL AND is_hidden_admin IS NULL")
 	return all
 }
 
