@@ -76,7 +76,7 @@ func (ProductRepository) findProductImages(p *ProductModel) {
 	p.Images = allImages
 }
 
-func (ProductRepository) save(toSave *ProductModel) *ProductModel {
+func (pr ProductRepository) save(toSave *ProductModel) *ProductModel {
 	//dbHelper.DB.Create(toSave)
 	toSave.Images = []ProductImage{}
 	omits := []string{}
@@ -84,6 +84,7 @@ func (ProductRepository) save(toSave *ProductModel) *ProductModel {
 		omits = append(omits, "on_home_screen")
 	}
 	dbHelper.DB.Omit(clause.Associations).Omit(omits...).Create(toSave)
+	pr.avoidZeroDatesInDBInProduct(toSave)
 	return toSave
 }
 
@@ -113,18 +114,10 @@ func (ProductRepository) delete(toDelete *ProductModel) *ProductModel {
 	return toDelete
 }
 
-func (ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel {
+func (pr ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel {
 	dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Updates(&newInfo)
-	if newInfo.OnHomeScreen.IsZero() {
-		dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Update("on_home_screen", nil)
-	}
-	if newInfo.IsHidden.IsZero() {
-		dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Update("is_hidden", nil)
-	}
-	if newInfo.IsHiddenAdmin.IsZero() {
-		dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Update("is_hidden_admin", nil)
-	}
 	newInfo.ID = oldInfo.ID
+	pr.avoidZeroDatesInDBInProduct(newInfo)
 	return newInfo
 }
 
@@ -267,4 +260,18 @@ func (ProductRepository) findAllComments() (all *[]Comment) {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error getting all comments"})
 	}
 	return all
+}
+
+// Utils
+
+func (ProductRepository) avoidZeroDatesInDBInProduct(p *ProductModel) {
+	if p.OnHomeScreen.IsZero() {
+		dbHelper.DB.Model(&p).Omit(clause.Associations).Update("on_home_screen", nil)
+	}
+	if p.IsHidden.IsZero() {
+		dbHelper.DB.Model(&p).Omit(clause.Associations).Update("is_hidden", nil)
+	}
+	if p.IsHiddenAdmin.IsZero() {
+		dbHelper.DB.Model(&p).Omit(clause.Associations).Update("is_hidden_admin", nil)
+	}
 }
