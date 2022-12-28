@@ -22,14 +22,15 @@ func (Order) TableName() string {
 }
 
 type OrderProduct struct {
-	IdOrder   int            `json:"idOrder"`
-	IdProduct int            `json:"idProduct"`
-	Amount    int            `json:"amount"`
-	Name      string         `json:"name" gorm:"-:all"`
-	Price     int            `json:"unitaryPrice" gorm:"-:all"`
-	CreatedAt time.Time      `json:"-"`
-	UpdatedAt time.Time      `json:"-"`
-	DeletedAt gorm.DeletedAt `json:"-"`
+	IdOrder      int            `json:"idOrder"`
+	IdProduct    int            `json:"idProduct"`
+	Amount       int            `json:"amount"`
+	Name         string         `json:"name" gorm:"-:all"`
+	Price        int            `json:"unitaryPrice" gorm:"-:all"`
+	Manufacturer uint           `json:"manufacturer" gorm:"-:all"`
+	CreatedAt    time.Time      `json:"-"`
+	UpdatedAt    time.Time      `json:"-"`
+	DeletedAt    gorm.DeletedAt `json:"-"`
 }
 
 func (OrderProduct) TableName() string {
