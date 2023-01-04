@@ -75,6 +75,7 @@ func (dbh OrderRepository) findOrderProducts(order *Order) {
 		dbHelper.DB.Find(&product, order.Products[j].IdProduct)
 		order.Products[j].Name = product.Name
 		order.Products[j].Price = product.Price
+		order.Products[j].Manufacturer = product.Manufacturer
 	}
 }
 
