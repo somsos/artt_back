@@ -21,7 +21,7 @@ func NewEmailSender(consts Constants) *EmailSender {
 
 	server.Encryption = simpleMail.EncryptionSTARTTLS
 	server.KeepAlive = false
-	server.ConnectTimeout = 10 * time.Second
+	server.ConnectTimeout = 120 * time.Second
 
 	var emailSender = &EmailSender{
 		server: server,

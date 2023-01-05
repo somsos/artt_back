@@ -76,11 +76,15 @@ func (OrderService) confirm(idOrder int, idUser uint) *Order {
 		orderRepo.updateField(idOrder, "id_user", idUser)
 	}
 
-	msg := fmt.Sprintf(newOrderMessage, user.FullName, user.Email, user.Phone, user.ID, confirmed.Id)
-	err := emailSender.SendEmail("mario51marquez@gmail.com", "Se confirmo un pedido", msg)
-	if err != nil {
-		logger.Print("Error email not sended: " + err.Error())
-	}
+	go func() {
+		logger.Print("Sending email...")
+		msg := fmt.Sprintf(newOrderMessage, user.FullName, user.Email, user.Phone, user.ID, confirmed.Id)
+		err := emailSender.SendEmail("mario51marquez@gmail.com", "Se confirmo un pedido", msg)
+		if err != nil {
+			logger.Print("Error email not sended: " + err.Error())
+		}
+		logger.Print("Email sended...")
+	}()
 
 	return confirmed
 }
