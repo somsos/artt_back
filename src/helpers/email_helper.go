@@ -39,7 +39,7 @@ func (emailSender *EmailSender) SendEmail(addressee, subject, htmlBody string) e
 	}
 
 	email := simpleMail.NewMSG()
-	email.SetFrom("Tienda de Mario <tiendaDeArtesaniasTlaxco@gmail.com>").
+	email.SetFrom("Artesanias Tlaxco <soporte@artesaniastlaxco.com>").
 		AddTo(addressee).
 		SetSubject(subject).
 		//SetListUnsubscribe("<mailto:unsubscribe@example.com?subject=https://example.com/unsubscribe>")
