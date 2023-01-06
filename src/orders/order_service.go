@@ -77,13 +77,14 @@ func (OrderService) confirm(idOrder int, idUser uint) *Order {
 	}
 
 	go func() {
-		logger.Print("Sending email...")
+		logger.Printf("Sending email for orderId %v...", confirmed.Id)
 		msg := fmt.Sprintf(newOrderMessage, user.FullName, user.Email, user.Phone, user.ID, confirmed.Id)
 		err := emailSender.SendEmail("mario51marquez@gmail.com", "Se confirmo un pedido", msg)
 		if err != nil {
-			logger.Print("Error email not sended: " + err.Error())
+			logger.Printf("Error email not sended for orderId %v: %v", confirmed.Id, err.Error())
+		} else {
+			logger.Printf("Email sended for orderId %v", confirmed.Id)
 		}
-		logger.Print("Email sended...")
 	}()
 
 	return confirmed
