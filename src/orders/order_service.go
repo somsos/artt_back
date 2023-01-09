@@ -1,6 +1,7 @@
 package orders
 
 import (
+	"fmt"
 	"time"
 	"users_api/src/errorss"
 	"users_api/src/users"
@@ -14,7 +15,12 @@ const newOrderMessage = `<html>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	</head>
 	<body>
-		<p>Nueva orden agregada</p>
+		<h3>Cliente confirmo pedido</h3>
+		<p>Nombre: %s</p>
+		<p>Email: %s</p>
+		<p>Telefono: %s</p>
+		<p>Id cliente: %v</p>
+		<p>Id orden: %v</p>
 	</body>
 </html>`
 
@@ -70,10 +76,16 @@ func (OrderService) confirm(idOrder int, idUser uint) *Order {
 		orderRepo.updateField(idOrder, "id_user", idUser)
 	}
 
-	err := emailSender.SendEmail("test@sales.com", "Se agrego un nuevo pedido", newOrderMessage)
-	if err != nil {
-		logger.Print("Error email not sended: " + err.Error())
-	}
+	go func() {
+		logger.Printf("Sending email for orderId %v...", confirmed.Id)
+		msg := fmt.Sprintf(newOrderMessage, user.FullName, user.Email, user.Phone, user.ID, confirmed.Id)
+		err := emailSender.SendEmail("mario51marquez@gmail.com", "Se confirmo un pedido", msg)
+		if err != nil {
+			logger.Printf("Error email not sended for orderId %v: %v", confirmed.Id, err.Error())
+		} else {
+			logger.Printf("Email sended for orderId %v", confirmed.Id)
+		}
+	}()
 
 	return confirmed
 }

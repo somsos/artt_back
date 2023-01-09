@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"crypto/tls"
+	"fmt"
 	"time"
 
 	simpleMail "github.com/xhit/go-simple-mail/v2"
@@ -19,9 +20,10 @@ func NewEmailSender(consts Constants) *EmailSender {
 	server.Username = consts.SMTP.Username
 	server.Password = consts.SMTP.Password
 
-	server.Encryption = simpleMail.EncryptionSTARTTLS
+	server.Encryption = simpleMail.EncryptionSSLTLS
 	server.KeepAlive = false
-	server.ConnectTimeout = 10 * time.Second
+	server.ConnectTimeout = 120 * time.Second
+	server.SendTimeout = 10 * time.Second
 
 	var emailSender = &EmailSender{
 		server: server,
@@ -35,11 +37,12 @@ func (emailSender *EmailSender) SendEmail(addressee, subject, htmlBody string) e
 	smtpClient, err := emailSender.server.Connect()
 
 	if err != nil {
+		fmt.Printf("Error to connect to smtp server: %v", err)
 		return err
 	}
 
 	email := simpleMail.NewMSG()
-	email.SetFrom("Tienda de Mario <tiendaDeArtesaniasTlaxco@gmail.com>").
+	email.SetFrom("Artesanias Tlaxco <soporte@artesaniastlaxco.com>").
 		AddTo(addressee).
 		SetSubject(subject).
 		//SetListUnsubscribe("<mailto:unsubscribe@example.com?subject=https://example.com/unsubscribe>")

@@ -53,6 +53,7 @@ func main() {
 	router := gin.Default()
 	//gin.DisableConsoleColor()
 	//router.Use(gzip.DefaultHandler().Gin)
+	router.SetTrustedProxies(nil)
 	gin.DefaultWriter = os.Stdout
 
 	//Setup static server

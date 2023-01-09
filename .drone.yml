@@ -29,8 +29,8 @@ steps:
         from_secret: D_DB_USER
       D_DB_PASS:
         from_secret: D_DB_PASS
-      D_SMTP_PASSWORD:
-        from_secret: D_SMTP_PASSWORD
+      D_SMTP_PASS:
+        from_secret: D_SMTP_PASS
     commands:
-      - echo "\r\nDB_USER=$D_DB_USER\r\nDB_PASS=$D_DB_PASS\r\nSMTP_PASSWORD=$D_SMTP_PASSWORD\r\n" >> /artt/dist_PRODUCTION/.env
+      - echo "\r\nDB_USER=$D_DB_USER\r\nDB_PASS=$D_DB_PASS\r\nSMTP_PASSWORD=$D_SMTP_PASS\r\n" >> /artt/dist_PRODUCTION/.env
       - make back_start
