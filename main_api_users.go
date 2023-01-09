@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 	"users_api/src/blog"
@@ -52,28 +53,11 @@ func main() {
 
 	router := gin.Default()
 	//gin.DisableConsoleColor()
-	//router.Use(gzip.DefaultHandler().Gin)
 	router.SetTrustedProxies(nil)
 	gin.DefaultWriter = os.Stdout
 
 	//Setup static server
-	router.Use(func() gin.HandlerFunc {
-		return func(c *gin.Context) {
-			path := c.Request.URL.Path
-			isAdminSPA := strings.HasPrefix(path, "/admin")
-			isStaticResources := strings.HasPrefix(path, "/static_"+constants.StaticResourcesVersion)
-			isOutOfAPI := !strings.HasPrefix(path, "/api")
-
-			if isAdminSPA || isStaticResources {
-				//keep first the header adds and then the setup of gzip, otherwise the headers will be deleted
-				c.Writer.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-				gzip.DefaultHandler().Gin(c)
-			} else if isOutOfAPI {
-				gzip.DefaultHandler().Gin(c)
-			}
-		}
-	}(),
-	)
+	router.Use(setCacheToStatic(constants))
 
 	//redirect no-www to www
 	router.Use(helpers.RedirectToWWW(logger, constants))
@@ -82,14 +66,7 @@ func main() {
 	router.Static(constants.StaticFolder, "./public/static_"+constants.StaticResourcesVersion)
 
 	//Setup Cors
-	router.Use(cors.New(cors.Config{
-		AllowOrigins:  []string{"*"},
-		AllowMethods:  []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders:  []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin, X-Requested-With"},
-		ExposeHeaders: []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin"},
-
-		MaxAge: 12 * time.Hour,
-	}))
+	router.Use(corsConf)
 
 	//Setup Api
 	users.AddApiRoutes(router, constants.ApiPrefix)
@@ -99,19 +76,6 @@ func main() {
 
 	//Setup server side rendering
 	templates := []helpers.TemplateModel{}
-	//common templates
-	commonTemplates := []helpers.TemplateModel{
-		{
-			Name:       "not-found",
-			PagePath:   "templates/common/not-found.gohtml",
-			LayoutPath: helpers.LAYOUT_A,
-		},
-		{
-			Name:       "fatal-error",
-			PagePath:   "templates/common/fatal-error.gohtml",
-			LayoutPath: helpers.LAYOUT_A,
-		},
-	}
 	templates = append(templates, commonTemplates...)
 
 	//specific templates
@@ -128,4 +92,60 @@ func main() {
 		router.RunTLS(url, constants.SslInfo.Cert, constants.SslInfo.Key)
 	}
 
+}
+
+var commonTemplates = []helpers.TemplateModel{
+	{
+		Name:       "not-found",
+		PagePath:   "templates/common/not-found.gohtml",
+		LayoutPath: helpers.LAYOUT_A,
+	},
+	{
+		Name:       "fatal-error",
+		PagePath:   "templates/common/fatal-error.gohtml",
+		LayoutPath: helpers.LAYOUT_A,
+	},
+}
+
+var corsConf = cors.New(cors.Config{
+	AllowOrigins:  []string{"*"},
+	AllowMethods:  []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+	AllowHeaders:  []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin, X-Requested-With"},
+	ExposeHeaders: []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin"},
+
+	MaxAge: 12 * time.Hour,
+})
+
+func setCacheToStatic(constants helpers.Constants) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		path := c.Request.URL.Path
+		isAdminSPAContent := strings.HasPrefix(path, "/admin/")
+		if isAdminSPAContent {
+			isAdminSPAContent = isNotAdminRoot(path)
+		}
+		isStaticResources := strings.HasPrefix(path, "/static_"+constants.StaticResourcesVersion)
+		isOutOfAPI := !strings.HasPrefix(path, "/api")
+
+		if isAdminSPAContent || isStaticResources {
+			//keep first the header adds and then the setup of gzip, otherwise the headers will be deleted
+			c.Writer.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			gzip.DefaultHandler().Gin(c)
+		} else if isOutOfAPI {
+			gzip.DefaultHandler().Gin(c)
+		}
+	}
+}
+
+func isNotAdminRoot(path string) bool {
+	var err error = nil
+	var result bool = false
+	start := strings.LastIndex(path, "/")
+	if start != -1 {
+		endpoint := path[start+1:]
+		result, err = regexp.Match(`\w{1,}`, []byte(endpoint))
+		if err != nil {
+			return false
+		}
+	}
+	return result
 }
