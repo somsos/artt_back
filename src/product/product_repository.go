@@ -1,9 +1,12 @@
 package product
 
 import (
+	"errors"
+	"fmt"
 	"time"
 	"users_api/src/errorss"
 
+	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
@@ -119,6 +122,50 @@ func (pr ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel
 	newInfo.ID = oldInfo.ID
 	pr.avoidZeroDatesInDBInProduct(newInfo)
 	return newInfo
+}
+
+func (pr ProductRepository) ReduceAvailabilityOrder(productIdAndAmount map[int]int) []ProductModel {
+	var products = []ProductModel{}
+
+	idProducts := make([]int, 0, len(productIdAndAmount))
+	for k := range productIdAndAmount {
+		idProducts = append(idProducts, k)
+	}
+	tx1 := dbHelper.DB.Find(&products, idProducts)
+	if tx1.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Error finding products of order: " + tx1.Error.Error()})
+	}
+
+	productIdSoldOut := 0
+	err := dbHelper.DB.Transaction(func(transaction *gorm.DB) error {
+		for i := range products {
+			amount := uint(productIdAndAmount[products[i].ID])
+			if products[i].Availability >= amount {
+				newAvailability := products[i].Availability - amount
+				tx3 := transaction.Model(&products[i]).
+					Update("availability", newAvailability)
+				if tx3.Error != nil {
+					return tx3.Error
+				}
+				products[i].Availability = newAvailability
+			} else {
+				productIdSoldOut = products[i].ID
+				return errors.New("exceeded")
+			}
+		}
+		// return nil will commit the whole transaction
+		return nil
+	})
+
+	if err != nil {
+		if err.Error() == "exceeded" {
+			msg := fmt.Sprintf("%v product soldout", productIdSoldOut)
+			panic(errorss.ErrorResponseModel{HttpStatus: 412, Cause: msg})
+		}
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error reducing products of order: " + err.Error()})
+	}
+
+	return products
 }
 
 //=========images

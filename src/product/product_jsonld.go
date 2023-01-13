@@ -18,6 +18,7 @@ type ProductJSONLD struct {
 	Comments        []CommentJSONLD `json:"review"`
 	Offer           Offer           `json:"offers"`
 	AggregateRating AggregateRating `json:"aggregateRating"`
+	Availability    uint            `json:"availability"`
 }
 
 func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
@@ -44,6 +45,7 @@ func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
 			Description:     p.Description,
 			Offer:           Offer{Type: "Offer", Price: strconv.Itoa(p.Price), PriceCurrency: "MXN"},
 			AggregateRating: aggrRating,
+			Availability:    p.Availability,
 		})
 	}
 
@@ -84,6 +86,7 @@ func ProductModelToJSONLD(p *ProductModel, fromList bool) ProductJSONLD {
 			Availability:  "https://schema.org/PreOrder",
 		},
 		AggregateRating: aggrRating,
+		Availability:    p.Availability,
 	}
 
 	if !fromList {

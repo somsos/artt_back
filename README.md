@@ -473,6 +473,12 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/paymentInfo \
   | json_pp
 ```
 
+### reduce orders
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/20/test --include --request "GET"
+```
+
 ## SSR (Server side render)
 
 ### Products
