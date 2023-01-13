@@ -28,7 +28,6 @@ type OrderProduct struct {
 	Name         string         `json:"name" gorm:"-:all"`
 	Price        int            `json:"unitaryPrice" gorm:"-:all"`
 	Manufacturer uint           `json:"manufacturer" gorm:"-:all"`
-	Availability uint           `json:"-" gorm:"-:all"`
 	CreatedAt    time.Time      `json:"-"`
 	UpdatedAt    time.Time      `json:"-"`
 	DeletedAt    gorm.DeletedAt `json:"-"`
