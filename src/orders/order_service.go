@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 	"users_api/src/errorss"
+	"users_api/src/product"
 	"users_api/src/users"
 )
 
@@ -70,6 +71,16 @@ func (OrderService) confirm(idOrder int, idUser uint) *Order {
 		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "User needs to add aditional info"})
 	}
 
+	//ReduceAvailabilityOrder
+	order := orderRepo.findById(idOrder)
+	var productIdAndAmount = make(map[int]int)
+	for i := range order.Products {
+		productIdAndAmount[order.Products[i].IdProduct] = order.Products[i].Amount
+	}
+	productRepo := product.ProductRepository{}
+	_ = productRepo.ReduceAvailabilityOrder(productIdAndAmount)
+
+	//Set as confirmed
 	confirmed := orderRepo.updateField(idOrder, "confirmed_at", time.Now())
 
 	if confirmed.IdUser == 1 {

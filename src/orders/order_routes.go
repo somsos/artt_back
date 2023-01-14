@@ -12,7 +12,6 @@ var emailSender *helpers.EmailSender = nil
 var logger *log.Logger = nil
 var constants helpers.Constants
 
-//
 var apiHelper = helpers.ApiHelper{}
 var orderServ = OrderService{}
 

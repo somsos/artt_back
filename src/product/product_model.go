@@ -22,6 +22,7 @@ type ProductModel struct {
 	Manufacturer   uint           `json:"manufacturer"`
 	IsHidden       time.Time      `json:"isHidden,omitempty"`
 	IsHiddenAdmin  time.Time      `json:"isHiddenAdmin,omitempty"`
+	Availability   uint           `json:"availability"`
 	/*
 		category
 			material

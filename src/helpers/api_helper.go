@@ -81,7 +81,7 @@ func (ApiHelper) GetRequiredToken(c *gin.Context) *crypto.TokenModel {
 
 func (ApiHelper) GetOptionalToken(c *gin.Context) *crypto.TokenModel {
 	headerToken := c.Request.Header["Token"]
-	defaulToken := &crypto.TokenModel{IdUser: 0}
+	defaulToken := &crypto.TokenModel{IdUser: 1}
 	if len(headerToken) == 0 {
 		return defaulToken
 	}
