@@ -5,10 +5,13 @@
   {{.BLOGS_JSONLD}}
 </script>
 <wc-layout>
-  <wc-blog-list-page id="content-page"></wc-blog-list-page>
+  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  <wc-blog-list-page id="content-page">
+    <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  </wc-blog-list-page>
 </wc-layout>
 {{ end }}
 
 {{define "js"}}
-<script defer src="{{Constants.WebComponentsFolder}}/wc-blog-list-page.js"></script>
+<script defer src="{{Constants.WebComponentsFolder}}/wc-blog-list-page.js?v={{Constants.FrontVersion}}"></script>
 {{ end }}

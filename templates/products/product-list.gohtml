@@ -5,10 +5,13 @@
   {{.PRODUCTS_JSONLD}}
 </script>
 <wc-layout>
-  <wc-product-store-page id="content-page"></wc-product-store-page>
+  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  <wc-product-store-page id="content-page">
+  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  </wc-product-store-page>
 </wc-layout>
 {{ end }}
 
 {{define "js"}}
-<script defer src="{{Constants.WebComponentsFolder}}/wc-product-store-page.js"></script>
+<script defer src="{{Constants.WebComponentsFolder}}/wc-product-store-page.js?v={{Constants.FrontVersion}}"></script>
 {{ end }}

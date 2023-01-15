@@ -7,13 +7,13 @@
   {{.PRODUCT}}
 </script>
 <wc-layout>
-  <wc-product-client-details id="content-page"></wc-product-client-details>
+  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  <wc-product-client-details id="content-page">
+    <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  </wc-product-client-details>
 </wc-layout>
 {{ end }}
 
 {{define "js"}}
-<script
-  defer
-  src="{{Constants.WebComponentsFolder}}/wc-product-client-details.js"
-></script>
+<script defer src="{{Constants.WebComponentsFolder}}/wc-product-client-details.js?v={{Constants.FrontVersion}}"></script>
 {{ end }}

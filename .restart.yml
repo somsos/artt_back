@@ -1,0 +1,32 @@
+---
+kind: pipeline
+type: exec
+name: test
+
+clone:
+  disable: false
+
+platform:
+  os: linux
+  arch: amd64
+
+steps:
+  - name: back_stop
+    commands:
+      - make back_stop
+
+  - name: back_start
+    environment:
+      D_DB_USER:
+        from_secret: D_DB_USER
+      D_DB_PASS:
+        from_secret: D_DB_PASS
+      D_SMTP_PASS:
+        from_secret: D_SMTP_PASS
+    commands:
+      - ENV_FILE="/artt/dist_PRODUCTION/.env"
+      - echo "DB_USER=$D_DB_USER" >> $ENV_FILE
+      - echo "DB_PASS=$D_DB_PASS" >> $ENV_FILE
+      - echo "SMTP_PASSWORD=$D_SMTP_PASS" >> $ENV_FILE
+      - echo "FRONT_VERSION=${DRONE_COMMIT_SHA}" >> $ENV_FILE
+      - make back_start

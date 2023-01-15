@@ -9,24 +9,24 @@ import (
 )
 
 type Constants struct {
-	AdminUserId            uint
-	Url                    string
-	Domain                 string
-	Protocol               string
-	SiteName               string
-	Port                   string
-	ApiPrefix              string
-	Env                    string
-	BackUrl                string
-	UrlBlogImage           string
-	UrlProductImage        string
-	DatabaseCredentials    DBCredentials
-	StaticResourcesVersion string
-	StaticFolder           string
-	WebComponentsFolder    string
-	SMTP                   SMTPCredentials
-	PaymentInfo            PaymentInfomation
-	SslInfo                SslInformation
+	AdminUserId         uint
+	Url                 string
+	Domain              string
+	Protocol            string
+	SiteName            string
+	Port                string
+	ApiPrefix           string
+	Env                 string
+	BackUrl             string
+	UrlBlogImage        string
+	UrlProductImage     string
+	DatabaseCredentials DBCredentials
+	FrontVersion        string
+	StaticFolder        string
+	WebComponentsFolder string
+	SMTP                SMTPCredentials
+	PaymentInfo         PaymentInfomation
+	SslInfo             SslInformation
 }
 
 type SMTPCredentials struct {
@@ -68,7 +68,7 @@ func (*Constants) getWhatEnvFileUse() string {
 	}
 
 	if host_type == "local" {
-		return "local.env"
+		return ".env.local"
 	} else {
 		return ".env"
 	}
@@ -122,7 +122,7 @@ func (c *Constants) loadDBCredentials() {
 }
 
 func (c *Constants) loadStaticInfo() {
-	c.StaticResourcesVersion = os.Getenv("STATIC_FILES_VERSION")
+	c.FrontVersion = os.Getenv("FRONT_VERSION")
 	c.StaticFolder = os.Getenv("STATIC_FOLDER")
 	c.WebComponentsFolder = os.Getenv("WEB_COMPONENTS_FOLDER")
 }

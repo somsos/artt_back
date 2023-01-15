@@ -63,7 +63,7 @@ func main() {
 	router.Use(helpers.RedirectToWWW(logger, constants))
 
 	router.Static("/admin", "./public/admin-spa")
-	router.Static(constants.StaticFolder, "./public/static_"+constants.StaticResourcesVersion)
+	router.Static(constants.StaticFolder, "./public/static")
 
 	//Setup Cors
 	router.Use(corsConf)
@@ -123,7 +123,7 @@ func setCacheToStatic(constants helpers.Constants) gin.HandlerFunc {
 		if isAdminSPAContent {
 			isAdminSPAContent = isNotAdminRoot(path)
 		}
-		isStaticResources := strings.HasPrefix(path, "/static_"+constants.StaticResourcesVersion)
+		isStaticResources := strings.HasPrefix(path, "/static")
 		isOutOfAPI := !strings.HasPrefix(path, "/api")
 
 		if isAdminSPAContent || isStaticResources {

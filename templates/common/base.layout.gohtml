@@ -4,10 +4,10 @@
     <!-- Required meta tags -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="{{Constants.StaticFolder}}/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/admin/favicon.ico">
     <title>{{block "title" .}}{{ end }} - {{Constants.SiteName}}</title>
     <link
-      href="{{Constants.StaticFolder}}/tailwin.css"
+      href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}"
       rel="preload"
       as="style"
       onload="this.onload=null;this.rel='stylesheet'"
@@ -33,7 +33,7 @@
   <body>
     <div class="root-container">{{block "content" .}} {{ end }}</div>
 
-    <script defer src="{{Constants.WebComponentsFolder}}/wc-layout.js"></script>
+    <script defer src="{{Constants.WebComponentsFolder}}/wc-layout.js?v={{Constants.FrontVersion}}"></script>
     {{block "js" .}}{{ end }}
   </body>
 </html>

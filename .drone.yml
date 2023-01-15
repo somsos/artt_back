@@ -32,5 +32,9 @@ steps:
       D_SMTP_PASS:
         from_secret: D_SMTP_PASS
     commands:
-      - echo "\r\nDB_USER=$D_DB_USER\r\nDB_PASS=$D_DB_PASS\r\nSMTP_PASSWORD=$D_SMTP_PASS\r\n" >> /artt/dist_PRODUCTION/.env
+      - ENV_FILE="/artt/dist_PRODUCTION/.env"
+      - echo "DB_USER=$D_DB_USER" >> $ENV_FILE
+      - echo "DB_PASS=$D_DB_PASS" >> $ENV_FILE
+      - echo "SMTP_PASSWORD=$D_SMTP_PASS" >> $ENV_FILE
+      - echo "FRONT_VERSION=${DRONE_COMMIT_SHA}" >> $ENV_FILE
       - make back_start
