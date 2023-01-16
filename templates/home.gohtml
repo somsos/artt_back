@@ -13,10 +13,13 @@
 </script>
 
 <wc-layout>
-  <wc-home id="content-page"></wc-home>
+  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  <wc-home id="content-page">
+  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  </wc-home>
 </wc-layout>
 {{ end }}
 
 {{define "js"}}
-<script defer src="{{Constants.WebComponentsFolder}}/wc-home.js"></script>
+<script defer src="{{Constants.WebComponentsFolder}}/wc-home.js?v={{Constants.FrontVersion}}"></script>
 {{ end }}
