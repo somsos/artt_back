@@ -15,6 +15,7 @@
       - [Blog Likes](#blog-likes)
       - [Blog Comments](#blog-comments)
     - [API Orders](#api-orders)
+    - [API Postal Codes](#api-postal-codes)
   - [SSR (Server side render)](#ssr-server-side-render)
     - [Products](#products)
     - [Blogs](#blogs)
@@ -470,6 +471,15 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/findByUserLogged \
 curl http://www.artesaniastlaxco_local.com:8000/api/orders/paymentInfo \
   --request "GET" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjUwMDQ1OTgsImp0aSI6Ijc5In0.V9xqyLx1tuDkmmVsNuRMj8FfwcVcTmJnKGX9PePMe_4" \
+  | json_pp
+```
+
+### API Postal Codes
+
+1, get State and municipe from pastal code
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/postalCode/90250 --request "GET" \
   | json_pp
 ```
 
