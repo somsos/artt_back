@@ -476,6 +476,10 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/paymentInfo \
 
 ### API Postal Codes
 
+CAUTION: This endpoint needs the file /artt/dep/postal_codes_db.txt, that
+is from [correosdemexico.gob.mx](https://www.correosdemexico.gob.mx/SSLServicios/ConsultaCP/CodigoPostal_Exportar.aspx)
+and then transformaed to a linux format with `iconv --from-code=ISO-8859-15 original.txt -o good.txt`
+
 1, get State and municipe from pastal code
 
 ```r
