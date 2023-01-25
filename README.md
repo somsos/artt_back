@@ -422,12 +422,30 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/find \
 curl http://www.artesaniastlaxco_local.com:8000/api/orders/1 --request "DELETE" | json_pp
 ```
 
-4, Confirm order
+4, Confirm order by client
+
+Used by the client to say he already make a payment
+
+- The order must belong to the client, but if the order belongs to anonymous
+  user so the order its going to be owned by the logged user.
 
 ```r
-curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirm \
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirmByClient \
   --request "PUT" \
-  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUxOTA3MzQsImp0aSI6IjIifQ.tinqy68DlRk2IMpOTwdsgUVOos6-FFL3gQYX3oKg2AE"
+  --header "Token: eyJhbGciOfJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUxOTA3MzQsImp0aSI6IjIifQ.tinqy68DlRk2IMpOTwdsgUVOosx-FFL3gQYX3oKg2AE"
+  | json_pp
+```
+
+6, Confirm by staff
+
+Used by the admin to say that the staff check the payment and its ok.
+
+- admin user required
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirmByStaff \
+  --request "PUT" \
+  --header "Token: eyJfbGciOiJIUzd1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUxOTA3MzQsImp0aSI6IjIifQ.tinqy68DhRk2IMpOTwdsgUVOos6-FFL3gQYX3oKg2AE" \
   | json_pp
 ```
 
@@ -439,17 +457,6 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirm \
 curl http://www.artesaniastlaxco_local.com:8000/api/orders \
   --request "GET" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUzNTkyNzksImp0aSI6Ijc5In0.LjaV5IU3ZcVETZkRssuEpz3gL-FQTUE4GqboJkVvBEM" \
-  | json_pp
-```
-
-6, Confirm order
-
-- admin user required
-
-```r
-curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/accept \
-  --request "PUT" \
-  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTUxOTA3MzQsImp0aSI6IjIifQ.tinqy68DlRk2IMpOTwdsgUVOos6-FFL3gQYX3oKg2AE" \
   | json_pp
 ```
 

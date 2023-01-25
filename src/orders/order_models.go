@@ -7,14 +7,14 @@ import (
 )
 
 type Order struct {
-	Id          int            `json:"id"`
-	IdUser      int            `json:"idUser"`
-	Products    []OrderProduct `json:"products" gorm:"-:all"`
-	CreatedAt   time.Time      `json:"created_at"`
-	UpdatedAt   time.Time      `json:"-"`
-	DeletedAt   gorm.DeletedAt `json:"-"`
-	ConfirmedAt time.Time      `json:"confirmed_at"`
-	AcceptedAt  time.Time      `json:"accepted_at"`
+	Id                int            `json:"id"`
+	IdUser            int            `json:"idUser"`
+	Products          []OrderProduct `json:"products" gorm:"-:all"`
+	CreatedAt         time.Time      `json:"created_at"`
+	UpdatedAt         time.Time      `json:"-"`
+	DeletedAt         gorm.DeletedAt `json:"-"`
+	ConfirmedByClient time.Time      `json:"confirmedByClient"`
+	ConfirmedByStaff  time.Time      `json:"confirmedByStaff"`
 }
 
 func (Order) TableName() string {

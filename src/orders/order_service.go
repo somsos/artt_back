@@ -11,7 +11,7 @@ import (
 type OrderService struct {
 }
 
-const newOrderMessage = `<html>
+const checkPayment = `<html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	</head>
@@ -19,18 +19,29 @@ const newOrderMessage = `<html>
 		<h3>Cliente confirmo pedido</h3>
 		<p>Nombre: %s</p>
 		<p>Email: %s</p>
-		<p>Telefono: %s</p>
+		<p>Teléfono: %s</p>
 		<p>Id cliente: %v</p>
 		<p>Id orden: %v</p>
 	</body>
 </html>`
 
-const acceptedOrder = `<html>
+const checkingPayment = `<html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 </head>
 <body>
-	<p>Su pedido ha sido aceptado, siga los para pagar</p>
+	<h3>Pago en proceso</h3>
+	<p>Recibimos su aviso de pago, en un momento lo confirmaremos</p>
+</body>
+</html>`
+
+const paymentAccepted = `<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+<body>
+	<h3>Gracias por su pago</h3>
+	<p>Procederemos con su envió, en breve le enviaremos información de su envió</p>
 </body>
 </html>`
 
@@ -64,12 +75,8 @@ func (oServ OrderService) deleteById(id int) *Order {
 	return del
 }
 
-func (OrderService) confirm(idOrder int, idUser uint) *Order {
+func (OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 	user := usrServ.FindById(idUser)
-
-	if !user.CanConfirmOrder() {
-		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "User needs to add aditional info"})
-	}
 
 	//ReduceAvailabilityOrder
 	order := orderRepo.findById(idOrder)
@@ -80,17 +87,13 @@ func (OrderService) confirm(idOrder int, idUser uint) *Order {
 	productRepo := product.ProductRepository{}
 	_ = productRepo.ReduceAvailabilityOrder(productIdAndAmount)
 
-	//Set as confirmed
-	confirmed := orderRepo.updateField(idOrder, "confirmed_at", time.Now())
+	//Set as confirmed by staff
+	confirmed := orderRepo.updateField(idOrder, "confirmed_by_staff", time.Now())
 
-	if confirmed.IdUser == 1 {
-		orderRepo.updateField(idOrder, "id_user", idUser)
-	}
-
+	//send email
 	go func() {
 		logger.Printf("Sending email for orderId %v...", confirmed.Id)
-		msg := fmt.Sprintf(newOrderMessage, user.FullName, user.Email, user.Phone, user.ID, confirmed.Id)
-		err := emailSender.SendEmail("mario51marquez@gmail.com", "Se confirmo un pedido", msg)
+		err := emailSender.SendEmail(user.Email, "Pago aceptado", paymentAccepted)
 		if err != nil {
 			logger.Printf("Error email not sended for orderId %v: %v", confirmed.Id, err.Error())
 		} else {
@@ -101,17 +104,37 @@ func (OrderService) confirm(idOrder int, idUser uint) *Order {
 	return confirmed
 }
 
-func (OrderService) accept(idOrder int, idUser uint) *Order {
+func (OrderService) confirmByClient(idOrder int, idUser uint) *Order {
+
+	//update order as confirmed by cliente
 	user := usrServ.FindById(idUser)
+	if !user.CanClientConfirmOrder() {
+		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "Información de usuario incompleta"})
+	}
 
-	accepted := orderRepo.updateField(idOrder, "accepted_at", time.Now())
+	orderConfirmedByClient := orderRepo.updateField(idOrder, "confirmed_by_client", time.Now())
+	//change order ownwer if is anon user
+	if orderConfirmedByClient.IdUser == 1 {
+		orderRepo.updateField(idOrder, "id_user", idUser)
+	} else if user.ID != uint(orderConfirmedByClient.IdUser) {
+		orderRepo.updateField(idOrder, "confirmed_by_client", nil)
+		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "Error, la orden le pertenece a alguien mas"})
+	}
 
-	err := emailSender.SendEmail(user.Email, "Pedido aceptado", acceptedOrder)
+	//send email to client that the payment will be validated
+	err := emailSender.SendEmail(user.Email, "Revisando pago", checkingPayment)
 	if err != nil {
 		logger.Print("Error email not sended: " + err.Error())
 	}
 
-	return accepted
+	//send email to staff to start to check the payment
+	checkPaymentCustomized := fmt.Sprintf(checkPayment, user.FullName, user.Email, user.Phone, user.ID, orderConfirmedByClient.Id)
+	err2 := emailSender.SendEmail("mario51marquez@gmail.com", "Pedido confirmado por cliente", checkPaymentCustomized)
+	if err2 != nil {
+		logger.Print("Error email not sended: " + err.Error())
+	}
+
+	return orderConfirmedByClient
 }
 
 func (OrderService) findAll() *[]Order {
