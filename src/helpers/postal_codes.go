@@ -65,7 +65,7 @@ func (p *Place) validateCode() error {
 
 func (p *Place) existBD() error {
 	if _, err := os.Stat(dbName); errors.Is(err, os.ErrNotExist) {
-		return errors.New("Database file 'db.txt' not exist")
+		return errors.New("Problem stat file " + dbName + ": " + err.Error())
 	}
 	return nil
 }
