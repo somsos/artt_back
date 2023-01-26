@@ -23,7 +23,7 @@ func (UserModel) TableName() string {
 	return "users"
 }
 
-func (u UserModel) CanConfirmOrder() bool {
+func (u UserModel) CanClientConfirmOrder() bool {
 	var can = false
 
 	if u.FullName != "" && u.Phone != "" {

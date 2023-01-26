@@ -60,19 +60,19 @@ func (OrderHandlerApi) deleteById(c *gin.Context) {
 	showOrder(c, orderDeleted)
 }
 
-func (OrderHandlerApi) confirm(c *gin.Context) {
+func (OrderHandlerApi) confirmByClient(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	id := apiHelper.GetIntParam(c, "id")
 
 	token := apiHelper.GetRequiredToken(c)
 
-	confirmed := orderServ.confirm(id, token.IdUser)
+	confirmedByClient := orderServ.confirmByClient(id, token.IdUser)
 
-	showOrder(c, confirmed)
+	showOrder(c, confirmedByClient)
 }
 
-func (OrderHandlerApi) accept(c *gin.Context) {
+func (OrderHandlerApi) confirmByStaff(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	id := apiHelper.GetIntParam(c, "id")
@@ -82,9 +82,9 @@ func (OrderHandlerApi) accept(c *gin.Context) {
 		panic(errorss.UnAuthUser)
 	}
 
-	accepted := orderServ.accept(id, token.IdUser)
+	confirmedByStaff := orderServ.confirmByStaff(id, token.IdUser)
 
-	showOrder(c, accepted)
+	showOrder(c, confirmedByStaff)
 }
 
 func (OrderHandlerApi) findAll(c *gin.Context) {
