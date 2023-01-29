@@ -136,7 +136,7 @@ func (pr ProductRepository) ReduceAvailabilityOrder(productIdAndAmount map[int]i
 		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Error finding products of order: " + tx1.Error.Error()})
 	}
 
-	productIdSoldOut := 0
+	productIdSoldOut := ""
 	err := dbHelper.DB.Transaction(func(transaction *gorm.DB) error {
 		for i := range products {
 			amount := uint(productIdAndAmount[products[i].ID])
@@ -149,7 +149,7 @@ func (pr ProductRepository) ReduceAvailabilityOrder(productIdAndAmount map[int]i
 				}
 				products[i].Availability = newAvailability
 			} else {
-				productIdSoldOut = products[i].ID
+				productIdSoldOut = products[i].Name
 				return errors.New("exceeded")
 			}
 		}
@@ -159,7 +159,7 @@ func (pr ProductRepository) ReduceAvailabilityOrder(productIdAndAmount map[int]i
 
 	if err != nil {
 		if err.Error() == "exceeded" {
-			msg := fmt.Sprintf("%v product soldout", productIdSoldOut)
+			msg := fmt.Sprintf("Producto '%v' agotado", productIdSoldOut)
 			panic(errorss.ErrorResponseModel{HttpStatus: 412, Cause: msg})
 		}
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error reducing products of order: " + err.Error()})
@@ -285,10 +285,18 @@ func (ProductRepository) deleteResponsesOfComment(idComment int) {
 	responsesOfComment := []Comment{}
 	tx := dbHelper.DB.Where("response_to = ?", idComment).Find(&responsesOfComment)
 	if tx.Error != nil {
+		if tx.Error.Error() == "record not found" {
+			return
+		}
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding responses of product comment"})
 	}
 
-	tx2 := dbHelper.DB.Delete(&responsesOfComment)
+	var idsToDel []int
+	for i := range responsesOfComment {
+		idsToDel = append(idsToDel, responsesOfComment[i].Id)
+	}
+
+	tx2 := dbHelper.DB.Delete(&responsesOfComment, idsToDel)
 	if tx2.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting responses of product comment"})
 	}
