@@ -106,7 +106,7 @@ func (dbh OrderRepository) updateField(idOrder int, property string, value inter
 }
 
 func (dbh OrderRepository) findByUserId(idOrder uint) (orders *[]Order) {
-	tx1 := dbHelper.DB.Where("id_user = ?", idOrder).Find(&orders)
+	tx1 := dbHelper.DB.Where("id_user = ?", idOrder).Order("created_at DESC").Find(&orders)
 	if tx1.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding orders by user"})
 	}
