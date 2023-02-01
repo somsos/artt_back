@@ -91,7 +91,7 @@ func (pr ProductRepository) save(toSave *ProductModel) *ProductModel {
 	return toSave
 }
 
-func (pr ProductRepository) findById(id int) (finded *ProductModel) {
+func (pr ProductRepository) FindById(id int) (finded *ProductModel) {
 	finded = &ProductModel{}
 	dbHelper.DB.Find(finded, id)
 	if finded.ID <= 0 {

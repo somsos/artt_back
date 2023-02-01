@@ -5,7 +5,6 @@ import (
 	"time"
 	"users_api/src/errorss"
 	"users_api/src/product"
-	"users_api/src/users"
 )
 
 type OrderService struct {
@@ -46,7 +45,6 @@ const paymentAccepted = `<html>
 </html>`
 
 var orderRepo = OrderRepository{}
-var usrServ users.IUserService = users.UserService{}
 
 func (OrderService) save(newOder *Order) *Order {
 	orderSaved := orderRepo.save(newOder)
@@ -84,8 +82,7 @@ func (OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 	for i := range order.Products {
 		productIdAndAmount[order.Products[i].IdProduct] = order.Products[i].Amount
 	}
-	productRepo := product.ProductRepository{}
-	_ = productRepo.ReduceAvailabilityOrder(productIdAndAmount)
+	_ = productDAO.ReduceAvailabilityOrder(productIdAndAmount)
 
 	//Set as confirmed by staff
 	confirmed := orderRepo.updateField(idOrder, "confirmed_by_staff", time.Now())
@@ -145,4 +142,36 @@ func (OrderService) findAll() *[]Order {
 func (OrderService) findByUserId(idUser uint) *[]Order {
 	ordersOfuser := orderRepo.findByUserId(idUser)
 	return ordersOfuser
+}
+
+func (os OrderService) checkSoldOutProductIds(idOrder int) []int {
+	soldOuts := []int{}
+	order := os.findById(idOrder)
+
+	//get products of order to get availability
+	productsToCheck := []product.ProductModel{}
+	for i := range order.Products {
+		pTemp := productDAO.FindById(order.Products[i].IdProduct)
+		if pTemp != nil {
+			productsToCheck = append(productsToCheck, *pTemp)
+		}
+	}
+
+	soldOuts = os.checkAvailability(productsToCheck, order.Products)
+
+	return soldOuts
+}
+
+func (OrderService) checkAvailability(productsToCheck []product.ProductModel, products []OrderProduct) (soldOuts []int) {
+	for i := range productsToCheck {
+		for j := range products {
+			if productsToCheck[i].ID == products[j].IdProduct {
+				if int(productsToCheck[i].Availability) < products[j].Amount {
+					soldOuts = append(soldOuts, productsToCheck[i].ID)
+				}
+				break
+			}
+		}
+	}
+	return soldOuts
 }

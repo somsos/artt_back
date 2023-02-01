@@ -114,6 +114,16 @@ func (OrderHandlerApi) getPaymentInfo(c *gin.Context) {
 	c.JSON(200, constants.PaymentInfo)
 }
 
+func (OrderHandlerApi) checkSoldOutProductIds(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	soldOutProducts := orderServ.checkSoldOutProductIds(idOrder)
+
+	c.JSON(http.StatusOK, soldOutProducts)
+}
+
 //==========
 
 func getOrderFromRequest(c *gin.Context) (o *Order) {
