@@ -40,8 +40,8 @@ func AddApiRoutes(r *gin.Engine, prefix string) {
 }
 
 func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
-	r.GET("/products", productSsrhandler.findAll)
-	r.GET("/products/:name", productSsrhandler.findDetails)
+	r.GET("/productos", productSsrhandler.findAll)
+	r.GET("/productos/:name", productSsrhandler.findDetails)
 
 	templatesProducts := []helpers.TemplateModel{
 		{

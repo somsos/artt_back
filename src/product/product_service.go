@@ -47,7 +47,7 @@ func (ps ProductService) saveImage(idProduct int, toSave *ProductImage) (saved *
 }
 
 func (ProductService) findById(id int) (finded *ProductModel) {
-	finded = productDao.findById(id)
+	finded = productDao.FindById(id)
 	if finded == nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 404, Cause: "Product not found"})
 	}

@@ -3,6 +3,8 @@ package orders
 import (
 	"log"
 	"users_api/src/helpers"
+	"users_api/src/product"
+	"users_api/src/users"
 
 	"github.com/gin-gonic/gin"
 )
@@ -11,6 +13,8 @@ var dbHelper *helpers.DBHelper = nil
 var emailSender *helpers.EmailSender = nil
 var logger *log.Logger = nil
 var constants helpers.Constants
+var usrServ users.IUserService = users.UserService{}
+var productDAO = product.ProductRepository{}
 
 var apiHelper = helpers.ApiHelper{}
 var orderServ = OrderService{}
@@ -37,6 +41,8 @@ func AddApiRoutes(r *gin.Engine, prefix string) {
 	r.PUT(prefix+"/orders/:id/confirmByClient", orderHanderApi.confirmByClient)
 
 	r.PUT(prefix+"/orders/:id/confirmByStaff", orderHanderApi.confirmByStaff)
+
+	r.GET(prefix+"/orders/:id/checkSoldOutProductIds", orderHanderApi.checkSoldOutProductIds)
 
 	r.GET(prefix+"/orders", orderHanderApi.findAll)
 

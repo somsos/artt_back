@@ -480,6 +480,20 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/paymentInfo \
   | json_pp
 ```
 
+8, get sold out products of a order
+
+- It will check if any of the products of the order indicated by its id
+  in the path, there is some sold out product.
+- for example, if return [2,5] it means that the products with these ids
+  can NOT be delivered because the amount requested is bigger that the
+  availability.
+- for example. if return `null` (no quotes) it means that all the products
+  can be delivered because the amount requested is less that the availability.
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/53/checkSoldOutProductIds --request "GET"
+```
+
 ## SSR (Server side render)
 
 ### Products
