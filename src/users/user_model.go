@@ -15,6 +15,7 @@ type UserModel struct {
 	Zip            string      `json:"zip"`
 	State          string      `json:"state"`
 	City           string      `json:"city"`
+	Suburb         string      `json:"suburb"`
 	Street         string      `json:"street"`
 	StreetNum      string      `json:"streetNum"`
 }

@@ -3,6 +3,7 @@ package users
 import (
 	"users_api/src/errorss"
 
+	"github.com/jackc/pgconn"
 	"gorm.io/gorm/clause"
 )
 
@@ -22,6 +23,11 @@ func (ur UserRepository) saveUser(newUser *UserModel) *UserModel {
 	newUser.Rols = nil
 	tx := dbHelper.DB.Create(&newUser)
 	if tx.Error != nil {
+		if pgErr, ok := tx.Error.(*pgconn.PgError); ok {
+			if pgErr.ConstraintName == "user_email_unique" {
+				panic(errorss.ErrorResponseModel{HttpStatus: 412, Cause: "Ese email ya existe, intente otro"})
+			}
+		}
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error saving user"})
 	}
 	return newUser
@@ -65,8 +71,19 @@ func (ur UserRepository) updateUser(oldUser *UserModel, newInfo *UserModel) (use
 	newInfo.ID = 0
 
 	//TODO: Agregar a notas, el como hacer actualizacion de una relacion muchos a muchos
-	dbHelper.DB.Model(&oldUser).Updates(&newInfo)
-	dbHelper.DB.Model(&oldUser).Association("Rols").Replace(&newInfo.Rols)
+	tx := dbHelper.DB.Model(&oldUser).Updates(&newInfo)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error editing user"})
+	}
+
+	if len(newInfo.Rols) > 0 {
+		roles := newInfo.Rols
+		err1 := dbHelper.DB.Model(&oldUser).Association("Rols").Replace(&roles)
+		if err1 != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error editing user roles"})
+		}
+	}
+
 	return oldUser
 }
 
