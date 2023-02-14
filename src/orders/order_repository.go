@@ -15,8 +15,8 @@ func (dbh OrderRepository) save(newOder *Order) *Order {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error saving order"})
 	}
 
-	for i := range newOder.Products {
-		newOrderProduct := newOder.Products[i]
+	for i := range newOder.Lines {
+		newOrderProduct := newOder.Lines[i]
 
 		newOrderProduct.IdOrder = newOder.Id
 		tx = dbHelper.DB.Create(&newOrderProduct)
@@ -66,16 +66,16 @@ func (dbh OrderRepository) findAll() (orders *[]Order) {
 
 func (dbh OrderRepository) findOrderProducts(order *Order) {
 
-	var orderProduct []OrderProduct
+	var orderProduct []Lines
 	dbHelper.DB.Find(&orderProduct, order.Id)
-	order.Products = orderProduct
+	order.Lines = orderProduct
 
-	for j := range order.Products {
+	for j := range order.Lines {
 		var product product.ProductModel
-		dbHelper.DB.Find(&product, order.Products[j].IdProduct)
-		order.Products[j].Name = product.Name
-		order.Products[j].Price = product.Price
-		order.Products[j].Manufacturer = product.Manufacturer
+		dbHelper.DB.Find(&product, order.Lines[j].IdProduct)
+		order.Lines[j].Name = product.Name
+		order.Lines[j].Price = product.Price
+		order.Lines[j].Manufacturer = product.Manufacturer
 	}
 }
 
@@ -85,24 +85,20 @@ func (dbh OrderRepository) deleteById(id int) {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting order"})
 	}
 
-	tx = dbHelper.DB.Delete(&OrderProduct{}, id)
+	tx = dbHelper.DB.Delete(&Lines{}, id)
 	if tx.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting order products"})
 	}
 }
 
-func (dbh OrderRepository) updateField(idOrder int, property string, value interface{}) (o *Order) {
-	dbHelper.DB.First(&o, idOrder)
-	if o.Id <= 0 {
-		panic(errorss.ErrorResponseModel{HttpStatus: 404, Cause: "Order not found"})
-	}
-
+func (dbh OrderRepository) updateField(idOrder int, property string, value interface{}) *Order {
+	o := Order{Id: idOrder}
 	tx1 := dbHelper.DB.Model(&o).Where("id = ?", o.Id).Update(property, value)
 	if tx1.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating " + property + " order products"})
 	}
 
-	return o
+	return &o
 }
 
 func (dbh OrderRepository) findByUserId(idOrder uint) (orders *[]Order) {

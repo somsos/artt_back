@@ -14,7 +14,7 @@ func Test_CheckAvailability_amountAndAvailabilityAreEquals(t *testing.T) {
 		{ID: 3, Availability: 0},
 	}
 
-	billLines := []OrderProduct{
+	billLines := []Lines{
 		{IdProduct: 1, Amount: 1},
 		{IdProduct: 2, Amount: 2},
 		{IdProduct: 3, Amount: 0},
@@ -38,7 +38,7 @@ func Test_CheckAvailability_AvailabilityIsBiggerThanAmount(t *testing.T) {
 		{ID: 4, Availability: 0},
 	}
 
-	billLines := []OrderProduct{
+	billLines := []Lines{
 		{IdProduct: 1, Amount: 1},
 		{IdProduct: 2, Amount: 2},
 		{IdProduct: 3, Amount: 1},
@@ -61,7 +61,7 @@ func Test_CheckAvailability_AvailabilityIsLessThanAmount(t *testing.T) {
 		{ID: 3, Availability: 2},
 	}
 
-	billLines := []OrderProduct{
+	billLines := []Lines{
 		{IdProduct: 1, Amount: 3},
 		{IdProduct: 2, Amount: 4},
 		{IdProduct: 3, Amount: 3},
@@ -88,7 +88,7 @@ func Test_CheckAvailability_TwoBiggerTwoLessAndTwoEquals(t *testing.T) {
 		{ID: 6, Availability: 7},
 	}
 
-	billLines := []OrderProduct{
+	billLines := []Lines{
 		{IdProduct: 1, Amount: 3},
 		{IdProduct: 2, Amount: 4},
 		{IdProduct: 3, Amount: 3},

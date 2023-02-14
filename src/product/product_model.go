@@ -43,6 +43,15 @@ func (ProductModel) TableName() string {
 	return "products"
 }
 
+func (ProductModel) FindOnArray(products []ProductModel, IdProduct int) ProductModel {
+	for i2 := range products {
+		if products[i2].ID == IdProduct {
+			return products[i2]
+		}
+	}
+	panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "product not found in array"})
+}
+
 type ProductImage struct {
 	ID        int            `json:"id_image" gorm:"primaryKey"`
 	FkProduct int            `json:"fk_product,omitempty"`

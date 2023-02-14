@@ -29,8 +29,8 @@ func (OrderHandlerApi) save(c *gin.Context) {
 	}
 
 	newOrder.Id = 0
-	for i := range newOrder.Products {
-		newOrder.Products[i].IdOrder = 0
+	for i := range newOrder.Lines {
+		newOrder.Lines[i].IdOrder = 0
 	}
 
 	savedOrder := orderServ.save(newOrder)
