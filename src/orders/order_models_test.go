@@ -80,7 +80,7 @@ func Test_getNewProductsAvailability_ToReduce_mustPanicSoldOut(t *testing.T) {
 		err := recover()
 		goodPanic := false
 		if errEsp, ok := err.(errorss.ErrorResponseModel); ok {
-			if errEsp.Cause == "Error getting availability and Amount: Product aaa is sold out, availability is 5 and amount requested is 6" {
+			if errEsp.Cause == "Producto 'aaa' agotado, disponibilidad 5, requerido 6" {
 				goodPanic = true
 			}
 		}
@@ -92,8 +92,8 @@ func Test_getNewProductsAvailability_ToReduce_mustPanicSoldOut(t *testing.T) {
 
 	}()
 	order.getNewProductsAvailability(products, true)
-	t.Errorf("did not panic")
 
+	t.Errorf("did not panic")
 }
 
 func Test_getNewProductsAvailability_ToIncrase_thereIsAvailabilityEnough(t *testing.T) {
