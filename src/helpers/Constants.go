@@ -144,9 +144,14 @@ func (c *Constants) loadRoutesInfoInfo() {
 	c.Protocol = os.Getenv("PROTOCOL")
 
 	c.ApiPrefix = "/api"
-	c.BackUrl = c.Protocol + "://" + c.Url + ":" + c.Port
-	c.UrlBlogImage = c.ApiPrefix + "/blogs/%v/image?updatedAt=%v"
-	c.UrlProductImage = c.ApiPrefix + "/products/image/%v?updatedAt=%v"
+	tempPort := ""
+	if c.Port != "443" {
+		tempPort = ":" + c.Port
+	}
+	c.BackUrl = c.Protocol + "://" + c.Url + tempPort
+
+	c.UrlBlogImage = c.BackUrl + c.ApiPrefix + "/blogs/%v/image?updatedAt=%v"
+	c.UrlProductImage = c.BackUrl + c.ApiPrefix + "/products/image/%v?updatedAt=%v"
 }
 
 func (c *Constants) loadSSLInfo() {

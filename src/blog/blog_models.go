@@ -2,7 +2,9 @@ package blog
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -27,6 +29,35 @@ type BlogModel struct {
 
 func (BlogModel) TableName() string {
 	return "blogs"
+}
+
+func (b BlogModel) getUrl() string {
+	return fmt.Sprintf("%v/%v/%v-%v", constants.BackUrl, "blogs", toSlug(b.Title), b.Id)
+}
+
+func toSlug(str string) string {
+	str = strings.TrimSpace(str) // trim
+	str = strings.ToLower(str)
+
+	// remove accents, swap ñ for n, etc
+	from := "àáäâèéëêìíïîòóöôùúüûñç·/_,:;"
+	to := "aaaaeeeeiiiioooouuuunc------"
+
+	for i := 0; i < len(to); i++ {
+		fromC := from[i : i+1]
+		toC := to[i : i+1]
+		str = strings.ReplaceAll(str, fromC, toC)
+	}
+
+	str = regexp.MustCompile("[^a-z0-9 -]").ReplaceAllString(str, "")
+	str = regexp.MustCompile("\\s+").ReplaceAllString(str, "-")
+	str = regexp.MustCompile("-+").ReplaceAllString(str, "-")
+
+	return str
+}
+
+func (b BlogModel) getImageUrl() string {
+	return fmt.Sprintf(constants.UrlBlogImage, strconv.Itoa(b.Id), b.UpdatedAt.Format(time.RFC3339))
 }
 
 func (b BlogModel) validate() string {
@@ -155,6 +186,7 @@ type BlogJSONLD struct {
 	CommentsRating float32         `json:"comments_rating"`
 	Likes          int             `json:"likes"`
 	OnHomeScreen   time.Time       `json:"onHomeScreen,omitempty"`
+	Url            string          `json:"url"`
 }
 
 func (blogJsonLD *BlogJSONLD) Init(b BlogModel, isInList bool) {
@@ -164,7 +196,7 @@ func (blogJsonLD *BlogJSONLD) Init(b BlogModel, isInList bool) {
 	blogJsonLD.Type = "article"
 	blogJsonLD.Identifier = strconv.Itoa(b.Id)
 	blogJsonLD.Headline = b.Title
-	blogJsonLD.Image = fmt.Sprintf(constants.UrlBlogImage, strconv.Itoa(b.Id), b.UpdatedAt.Format(time.RFC3339))
+	blogJsonLD.Image = b.getImageUrl()
 	blogJsonLD.Abstract = b.Abstract
 	blogJsonLD.ArticleBody = b.Body
 	blogJsonLD.Likes = b.Likes
@@ -172,6 +204,7 @@ func (blogJsonLD *BlogJSONLD) Init(b BlogModel, isInList bool) {
 	blogJsonLD.DateModified = b.UpdatedAt.Format(time.RFC3339)
 	blogJsonLD.CommentCount = b.CommentCount
 	blogJsonLD.CommentsRating = b.CommentsRating
+	blogJsonLD.Url = b.getUrl()
 	blogJsonLD.Author = Author{
 		Type: "Person",
 		Name: b.Author,

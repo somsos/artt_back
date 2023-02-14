@@ -1,5 +1,16 @@
 {{define "title"}}{{.BLOG_JSONLD.Headline}}{{ end }}
 
+{{define "customHead"}}
+  <meta property="og:title" content="{{.BLOG_JSONLD.Headline}}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="{{.BLOG_JSONLD.Image}}" />
+  <meta property="og:url" content="{{.BLOG_JSONLD.Url}}" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <meta property="og:description" content="{{.BLOG_JSONLD.Abstract}}" />
+  <meta property="og:site_name" content="artesaniastlaxco.com" />
+{{ end }}
+
 {{define "content"}}
 <script id="blog_jsonld" type="application/ld+json">
   {{.BLOG_JSONLD}}

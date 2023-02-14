@@ -67,25 +67,32 @@ func (OrderService) findByIds(ids []int) *[]Order {
 	return ordersFinded
 }
 
-func (oServ OrderService) deleteById(id int) *Order {
-	del := oServ.findById(id)
-	orderRepo.deleteById(id)
-	return del
+func (os OrderService) deleteById(id int) *Order {
+	toDel := os.findById(id)
+	if toDel.ConfirmedByClient.IsZero() == false {
+		os.updateProductsAvailability(*toDel, false)
+	}
+	orderRepo.deleteById(toDel.Id)
+	return toDel
 }
 
-func (OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
+func (os OrderService) updateProductsAvailability(order Order, reduce bool) {
+	idProducts := order.getIdsProduct()
+	products := productDAO.FindByIds(idProducts)
+	newAvailability := order.getNewProductsAvailability(products, reduce)
+
+	for i := range newAvailability {
+		productDAO.UpdateAvailability(newAvailability[i])
+	}
+}
+
+func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 	user := usrServ.FindById(idUser)
 
-	//ReduceAvailabilityOrder
 	order := orderRepo.findById(idOrder)
-	var productIdAndAmount = make(map[int]int)
-	for i := range order.Products {
-		productIdAndAmount[order.Products[i].IdProduct] = order.Products[i].Amount
-	}
-	_ = productDAO.ReduceAvailabilityOrder(productIdAndAmount)
 
 	//Set as confirmed by staff
-	confirmed := orderRepo.updateField(idOrder, "confirmed_by_staff", time.Now())
+	confirmed := orderRepo.updateField(order.Id, "confirmed_by_staff", time.Now())
 
 	//send email
 	go func() {
@@ -101,35 +108,43 @@ func (OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 	return confirmed
 }
 
-func (OrderService) confirmByClient(idOrder int, idUser uint) *Order {
+func (os OrderService) confirmByClient(idOrder int, idUser uint) *Order {
 
-	//update order as confirmed by cliente
 	user := usrServ.FindById(idUser)
 	if !user.CanClientConfirmOrder() {
 		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "Información de usuario incompleta"})
 	}
 
-	orderConfirmedByClient := orderRepo.updateField(idOrder, "confirmed_by_client", time.Now())
+	order := orderRepo.findById(idOrder)
+
 	//change order ownwer if is anon user
-	if orderConfirmedByClient.IdUser == 1 {
+	if order.IdUser == 1 {
 		orderRepo.updateField(idOrder, "id_user", idUser)
-	} else if user.ID != uint(orderConfirmedByClient.IdUser) {
-		orderRepo.updateField(idOrder, "confirmed_by_client", nil)
+	} else if user.ID != uint(order.IdUser) {
 		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "Error, la orden le pertenece a alguien mas"})
 	}
 
+	//ReduceAvailabilityOrder
+	os.updateProductsAvailability(*order, true)
+
+	orderConfirmedByClient := orderRepo.updateField(idOrder, "confirmed_by_client", time.Now())
+
 	//send email to client that the payment will be validated
-	err := emailSender.SendEmail(user.Email, "Revisando pago", checkingPayment)
-	if err != nil {
-		logger.Print("Error email not sended: " + err.Error())
-	}
+	go func() {
+		err := emailSender.SendEmail(user.Email, "Revisando pago", checkingPayment)
+		if err != nil {
+			logger.Print("Error email not sended: " + err.Error())
+		}
+	}()
 
 	//send email to staff to start to check the payment
 	checkPaymentCustomized := fmt.Sprintf(checkPayment, user.FullName, user.Email, user.Phone, user.ID, orderConfirmedByClient.Id)
-	err2 := emailSender.SendEmail("mario51marquez@gmail.com", "Pedido confirmado por cliente", checkPaymentCustomized)
-	if err2 != nil {
-		logger.Print("Error email not sended: " + err.Error())
-	}
+	go func() {
+		err2 := emailSender.SendEmail("mario51marquez@gmail.com", "Pedido confirmado por cliente", checkPaymentCustomized)
+		if err2 != nil {
+			logger.Print("Error email not sended: " + err2.Error())
+		}
+	}()
 
 	return orderConfirmedByClient
 }
@@ -150,19 +165,19 @@ func (os OrderService) checkSoldOutProductIds(idOrder int) []int {
 
 	//get products of order to get availability
 	productsToCheck := []product.ProductModel{}
-	for i := range order.Products {
-		pTemp := productDAO.FindById(order.Products[i].IdProduct)
+	for i := range order.Lines {
+		pTemp := productDAO.FindById(order.Lines[i].IdProduct)
 		if pTemp != nil {
 			productsToCheck = append(productsToCheck, *pTemp)
 		}
 	}
 
-	soldOuts = os.checkAvailability(productsToCheck, order.Products)
+	soldOuts = os.checkAvailability(productsToCheck, order.Lines)
 
 	return soldOuts
 }
 
-func (OrderService) checkAvailability(productsToCheck []product.ProductModel, products []OrderProduct) (soldOuts []int) {
+func (OrderService) checkAvailability(productsToCheck []product.ProductModel, products []Lines) (soldOuts []int) {
 	for i := range productsToCheck {
 		for j := range products {
 			if productsToCheck[i].ID == products[j].IdProduct {
