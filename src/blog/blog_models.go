@@ -97,6 +97,18 @@ func (BlogComment) TableName() string {
 	return "blog_comments"
 }
 
+func (BlogComment) fromConcatIds(concatIds string) []BlogComment {
+	if concatIds == "" {
+		return []BlogComment{}
+	}
+	imageIds := utils.FromStringIdsToIntArray(concatIds, "|")
+	images := []BlogComment{}
+	for i3 := range imageIds {
+		images = append(images, BlogComment{Id: imageIds[i3]})
+	}
+	return images
+}
+
 // json-ld
 
 func BlogModelToArrayJSONLD(blogsM []BlogModel) BlogsWrapperJSONLD {

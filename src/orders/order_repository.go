@@ -1,6 +1,7 @@
 package orders
 
 import (
+	"fmt"
 	"users_api/src/errorss"
 	"users_api/src/product"
 )
@@ -101,8 +102,8 @@ func (dbh OrderRepository) updateField(idOrder int, property string, value inter
 	return &o
 }
 
-func (dbh OrderRepository) findByUserId(idOrder uint) (orders *[]Order) {
-	tx1 := dbHelper.DB.Where("id_user = ?", idOrder).Order("created_at DESC").Find(&orders)
+func (dbh OrderRepository) findByUserId(idUser uint) (orders *[]Order) {
+	tx1 := dbHelper.DB.Where("id_user = ?", idUser).Order("created_at DESC").Find(&orders)
 	if tx1.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding orders by user"})
 	}
@@ -112,4 +113,21 @@ func (dbh OrderRepository) findByUserId(idOrder uint) (orders *[]Order) {
 	}
 
 	return orders
+}
+
+func (dbh OrderRepository) findByUserIdResume(idUser uint) *[]Order {
+
+	q := `select id, id_user, confirmed_by_client, confirmed_by_staff, created_at, products, amounts from orders_resume where id_user = ` + fmt.Sprint(idUser)
+
+	allOrdersResume := []OrderResume{}
+	dbHelper.DB.Raw(q).Scan(&allOrdersResume)
+
+	allOrders := []Order{}
+
+	for i := range allOrdersResume {
+		newOrder := new(Order).fromOrderResume(allOrdersResume[i])
+		allOrders = append(allOrders, newOrder)
+	}
+
+	return &allOrders
 }

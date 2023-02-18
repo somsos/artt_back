@@ -36,7 +36,7 @@ var apiHelper = helpers.ApiHelper{}
 
 func (BlogHandler) findAll(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
-	var allBlogs = blogS.findAll()
+	var allBlogs = blogS.findAll(true)
 	c.JSON(http.StatusOK, allBlogs)
 }
 

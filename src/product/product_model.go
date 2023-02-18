@@ -66,6 +66,18 @@ func (ProductImage) TableName() string {
 	return "product_images"
 }
 
+func (ProductImage) fromConcatIds(concatIds string) []ProductImage {
+	if concatIds == "" {
+		return []ProductImage{}
+	}
+	imageIds := utils.FromStringIdsToIntArray(concatIds, "|")
+	images := []ProductImage{}
+	for i3 := range imageIds {
+		images = append(images, ProductImage{ID: imageIds[i3]})
+	}
+	return images
+}
+
 /* Like */
 
 type LikeProduct struct {
@@ -87,6 +99,18 @@ type Comment struct {
 	CreatedAt  time.Time      `json:"created_at"`
 	DeletedAt  gorm.DeletedAt `json:"-"`
 	ResponseTo int            `json:"responseTo" gorm:"default:null"`
+}
+
+func (Comment) fromConcatIds(concatIds string) []Comment {
+	if concatIds == "" {
+		return []Comment{}
+	}
+	commentsId := utils.FromStringIdsToIntArray(concatIds, "|")
+	comments := []Comment{}
+	for i2 := range commentsId {
+		comments = append(comments, Comment{Id: commentsId[i2]})
+	}
+	return comments
 }
 
 func (c *Comment) cleanAndValidateNewComment(isResponse bool) {

@@ -1,28 +1,28 @@
 package orders
 
 import (
-	"log"
 	"users_api/src/helpers"
 	"users_api/src/product"
 	"users_api/src/users"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm/logger"
 )
 
 var dbHelper *helpers.DBHelper = nil
 var emailSender *helpers.EmailSender = nil
-var logger *log.Logger = nil
+var myLogger logger.Interface
 var constants helpers.Constants
 var usrServ users.IUserService = users.UserService{}
 var productDAO = product.ProductRepository{}
 
 var apiHelper = helpers.ApiHelper{}
 var orderServ = OrderService{}
+var utils = helpers.Utils{}
 
-func LinkDependencies(db *helpers.DBHelper, emailSenderIn *helpers.EmailSender, loggerIn *log.Logger, constantsIn helpers.Constants) {
+func LinkDependencies(db *helpers.DBHelper, emailSenderIn *helpers.EmailSender, constantsIn helpers.Constants) {
 	dbHelper = db
 	emailSender = emailSenderIn
-	logger = loggerIn
 	constants = constantsIn
 }
 
@@ -37,6 +37,8 @@ func AddApiRoutes(r *gin.Engine, prefix string) {
 	r.DELETE(prefix+"/orders/:id", orderHanderApi.deleteById)
 
 	r.GET(prefix+"/orders/findByUserLogged", orderHanderApi.findByUserLogged)
+
+	r.GET(prefix+"/orders/findByUserLoggedResume", orderHanderApi.findByUserLoggedResume)
 
 	r.PUT(prefix+"/orders/:id/confirmByClient", orderHanderApi.confirmByClient)
 

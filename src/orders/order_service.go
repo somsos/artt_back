@@ -5,6 +5,8 @@ import (
 	"time"
 	"users_api/src/errorss"
 	"users_api/src/product"
+
+	"github.com/sirupsen/logrus"
 )
 
 type OrderService struct {
@@ -96,12 +98,12 @@ func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 
 	//send email
 	go func() {
-		logger.Printf("Sending email for orderId %v...", confirmed.Id)
+		logrus.Infof("Sending email for orderId %d...", confirmed.Id)
 		err := emailSender.SendEmail(user.Email, "Pago aceptado", paymentAccepted)
 		if err != nil {
-			logger.Printf("Error email not sended for orderId %v: %v", confirmed.Id, err.Error())
+			logrus.Errorf("Error email not sended for orderId %d: %s", confirmed.Id, err.Error())
 		} else {
-			logger.Printf("Email sended for orderId %v", confirmed.Id)
+			logrus.Errorf("Email sended for orderId %d", confirmed.Id)
 		}
 	}()
 
@@ -133,7 +135,7 @@ func (os OrderService) confirmByClient(idOrder int, idUser uint) *Order {
 	go func() {
 		err := emailSender.SendEmail(user.Email, "Revisando pago", checkingPayment)
 		if err != nil {
-			logger.Print("Error email not sended: " + err.Error())
+			logrus.Print("Error email not sended: " + err.Error())
 		}
 	}()
 
@@ -142,7 +144,7 @@ func (os OrderService) confirmByClient(idOrder int, idUser uint) *Order {
 	go func() {
 		err2 := emailSender.SendEmail("mario51marquez@gmail.com", "Pedido confirmado por cliente", checkPaymentCustomized)
 		if err2 != nil {
-			logger.Print("Error email not sended: " + err2.Error())
+			logrus.Print("Error email not sended: " + err2.Error())
 		}
 	}()
 
@@ -154,9 +156,16 @@ func (OrderService) findAll() *[]Order {
 	return all
 }
 
-func (OrderService) findByUserId(idUser uint) *[]Order {
-	ordersOfuser := orderRepo.findByUserId(idUser)
-	return ordersOfuser
+func (OrderService) findByUserId(idUser uint, resume bool) *[]Order {
+	var ordersOfUser *[]Order
+
+	if resume {
+		ordersOfUser = orderRepo.findByUserIdResume(idUser)
+	} else {
+		ordersOfUser = orderRepo.findByUserId(idUser)
+	}
+
+	return ordersOfUser
 }
 
 func (os OrderService) checkSoldOutProductIds(idOrder int) []int {
