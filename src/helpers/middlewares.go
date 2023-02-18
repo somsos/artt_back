@@ -25,9 +25,10 @@ func LogRequestsMiddleware() gin.HandlerFunc {
 		info.getRequestInfoFromRequestContext(c)
 
 		isApi := strings.HasPrefix(c.Request.URL.Path, "/api/")
+		isImage := strings.Contains(c.Request.URL.Path, "image")
 
 		logrus.Info(fmt.Sprintf("####################### Start Request Id %d #######################", info.IdRequest))
-		if isApi {
+		if isApi && !isImage {
 			info.LogApiRequest()
 		} else {
 			info.LogBrowserRequest()
@@ -40,7 +41,7 @@ func LogRequestsMiddleware() gin.HandlerFunc {
 		c.Next()
 
 		info.GetRequestResponseInfoFromRequestContext(c, t, blw)
-		if isApi {
+		if isApi && !isImage {
 			info.LogApiResponse()
 		} else {
 			info.LogBrowserResponse()
