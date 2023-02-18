@@ -37,37 +37,17 @@ func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 }
 
 func (pr ProductRepository) findAllProductResume(homeScreen bool) *[]ProductModel {
-	type ProductResume struct {
-		Id          int
-		Name        string
-		Description string
-		Price       int
-		Comments    string
-		Images      string
-		Likes       int
-	}
 
 	allProductsResume := []ProductResume{}
-	q := "select id, name, description, price, comments, images, likes from products_resume"
+	q := "select id, name, description, price, comments, images, likes, availability from products_resume"
 	if homeScreen {
 		q += " where on_home_screen is not null"
 	}
 	dbHelper.DB.Raw(q).Scan(&allProductsResume)
 
 	allProducts := []ProductModel{}
-
 	for i := range allProductsResume {
-		comments := new(Comment).fromConcatIds(allProductsResume[i].Comments)
-		images := new(ProductImage).fromConcatIds(allProductsResume[i].Images)
-		newProduct := ProductModel{
-			ID:          allProductsResume[i].Id,
-			Name:        allProductsResume[i].Name,
-			Description: allProductsResume[i].Description,
-			Price:       allProductsResume[i].Price,
-			Comments:    comments,
-			Images:      images,
-			Likes:       allProductsResume[i].Likes,
-		}
+		newProduct := new(ProductModel).fromProductResume(allProductsResume[i])
 		allProducts = append(allProducts, newProduct)
 	}
 

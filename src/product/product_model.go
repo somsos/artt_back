@@ -52,6 +52,23 @@ func (ProductModel) FindOnArray(products []ProductModel, IdProduct int) ProductM
 	panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "product not found in array"})
 }
 
+func (ProductModel) fromProductResume(r ProductResume) ProductModel {
+	comments := new(Comment).fromConcatIds(r.Comments)
+	images := new(ProductImage).fromConcatIds(r.Images)
+
+	p := ProductModel{}
+	p.ID = r.Id
+	p.Name = r.Name
+	p.Description = r.Description
+	p.Price = r.Price
+	p.Availability = r.Availability
+	p.Comments = comments
+	p.Images = images
+	p.Likes = r.Likes
+
+	return p
+}
+
 type ProductImage struct {
 	ID        int            `json:"id_image" gorm:"primaryKey"`
 	FkProduct int            `json:"fk_product,omitempty"`
@@ -149,4 +166,15 @@ func (c *Comment) cleanAndValidateNewComment(isResponse bool) {
 
 func (Comment) TableName() string {
 	return "product_comments"
+}
+
+type ProductResume struct {
+	Id           int
+	Name         string
+	Description  string
+	Price        int
+	Comments     string
+	Images       string
+	Likes        int
+	Availability uint
 }
