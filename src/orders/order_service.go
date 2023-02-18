@@ -98,12 +98,12 @@ func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 
 	//send email
 	go func() {
-		logrus.Info("Sending email for orderId %v...", confirmed.Id)
+		logrus.Infof("Sending email for orderId %d...", confirmed.Id)
 		err := emailSender.SendEmail(user.Email, "Pago aceptado", paymentAccepted)
 		if err != nil {
-			logrus.Error("Error email not sended for orderId %v: %v", confirmed.Id, err.Error())
+			logrus.Errorf("Error email not sended for orderId %d: %s", confirmed.Id, err.Error())
 		} else {
-			logrus.Error("Email sended for orderId %v", confirmed.Id)
+			logrus.Errorf("Email sended for orderId %d", confirmed.Id)
 		}
 	}()
 
