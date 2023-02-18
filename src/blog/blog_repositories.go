@@ -2,11 +2,14 @@ package blog
 
 import (
 	"strings"
+	"time"
 	"users_api/src/errorss"
 )
 
 type IBlogRepository interface {
 	findAll(filter string) *[]BlogModel
+	findAllForClientList(homeScreen bool) *[]BlogModel
+
 	save(newBlog *BlogModel) *BlogModel
 	update(oldInfo, newInfo *BlogModel) *BlogModel
 	findById(id int) *BlogModel
@@ -61,6 +64,49 @@ func (br BlogRepository) findAll(filter string) *[]BlogModel {
 	}
 
 	return &all
+}
+
+func (pr BlogRepository) findAllForClientList(homeScreen bool) *[]BlogModel {
+	type BlogResume struct {
+		Id             int
+		Title          string
+		Author         string
+		Abstract       string
+		Created_at     time.Time
+		Updated_at     time.Time
+		On_home_screen time.Time
+		Likes          int
+		Comments       string
+	}
+
+	allBlogsResume := []BlogResume{}
+	q := `select id, title, author, abstract, created_at, updated_at, on_home_screen, likes, comments from blogs_resume`
+	if homeScreen {
+		q += " where on_home_screen is not null"
+	}
+	dbHelper.DB.Raw(q).Scan(&allBlogsResume)
+
+	//casting
+	allBlogs := []BlogModel{}
+
+	for i := range allBlogsResume {
+		comments := new(BlogComment).fromConcatIds(allBlogsResume[i].Comments)
+
+		newProduct := BlogModel{
+			Id:           allBlogsResume[i].Id,
+			Title:        allBlogsResume[i].Title,
+			Author:       allBlogsResume[i].Author,
+			Abstract:     allBlogsResume[i].Abstract,
+			CreatedAt:    allBlogsResume[i].Created_at,
+			UpdatedAt:    allBlogsResume[i].Updated_at,
+			OnHomeScreen: allBlogsResume[i].On_home_screen,
+			Likes:        allBlogsResume[i].Likes,
+			Comments:     comments,
+		}
+		allBlogs = append(allBlogs, newProduct)
+	}
+
+	return &allBlogs
 }
 
 func (BlogRepository) save(newBlog *BlogModel) *BlogModel {
@@ -157,7 +203,7 @@ func (ps BlogRepository) removeLike(idBlog int, idUser int) int {
 	return len(allLikes)
 }
 
-//comments
+// comments
 func (BlogRepository) findAllCommentsOfBlog(idBlog int) (allComments []BlogComment) {
 	dbHelper.DB.Where("id_blog = ?", idBlog).Find(&allComments)
 	return allComments

@@ -1,9 +1,12 @@
-{{define "title"}}{{.BLOG_JSONLD.Headline}}{{ end }}
+{{define "title"}}Error 500{{ end }}
 
 {{define "content"}}
 <wc-layout>
+  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
   <div id="content-page">
-    <h1 class="text-2xl font-bold">Error inesperado, intente mas tarde</h1>
+    <h1 class="text-2xl font-bold">Error</h1>
+    <p>Error inesperado: {{.MSG}}<p>
+    <p>Intente mas tarde<p>
   </div>
 </wc-layout>
 {{ end }}

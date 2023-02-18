@@ -22,8 +22,8 @@ func (ProductService) findAll(isAdmin bool) (all *[]ProductModel) {
 	return all
 }
 
-func (ProductService) FindOnHomeScreen() (all *[]ProductModel) {
-	all = productDao.findAll("on_home_screen IS NOT NULL AND is_hidden IS NULL AND is_hidden_admin IS NULL")
+func (ProductService) FindAllProductResume(homeScreen bool) (all *[]ProductModel) {
+	all = productDao.findAllProductResume(homeScreen)
 	return all
 }
 

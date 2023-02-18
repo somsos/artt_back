@@ -16,7 +16,8 @@ type ProductSsrHadler struct {
 }
 
 func (ProductSsrHadler) findAll(c *gin.Context) {
-	allProducts := productServ.findAll(false)
+	defer apiHelper.HandleSSRError(c)
+	allProducts := productServ.FindAllProductResume(false)
 	allProductsJSONLD := ProductModelToArrayJSONLD(*allProducts)
 
 	c.HTML(http.StatusOK, "product-list", gin.H{"PRODUCTS_JSONLD": allProductsJSONLD.Val})

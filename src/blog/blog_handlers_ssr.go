@@ -16,7 +16,7 @@ type BlogSSRHandler struct{}
 func (BlogSSRHandler) findAll(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
-	var allBlogs = blogS.findAll()
+	var allBlogs = blogS.findAll(false)
 
 	allBlogsJSONLD := BlogModelToArrayJSONLD(*allBlogs)
 

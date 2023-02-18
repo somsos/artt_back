@@ -104,7 +104,7 @@ func (OrderHandlerApi) findByUserLogged(c *gin.Context) {
 	token := apiHelper.GetRequiredToken(c)
 	idUser := token.IdUser
 
-	orderFinded := orderServ.findByUserId(idUser)
+	orderFinded := orderServ.findByUserId(idUser, false)
 	showOrders(c, orderFinded)
 }
 
@@ -112,6 +112,15 @@ func (OrderHandlerApi) getPaymentInfo(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 	apiHelper.GetRequiredToken(c)
 	c.JSON(200, constants.PaymentInfo)
+}
+
+func (OrderHandlerApi) findByUserLoggedResume(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+	token := apiHelper.GetRequiredToken(c)
+	idUser := token.IdUser
+
+	orderFinded := orderServ.findByUserId(idUser, true)
+	showOrders(c, orderFinded)
 }
 
 func (OrderHandlerApi) checkSoldOutProductIds(c *gin.Context) {

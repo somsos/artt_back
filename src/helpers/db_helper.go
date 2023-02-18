@@ -3,6 +3,7 @@ package helpers
 import (
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	"gorm.io/driver/postgres"
@@ -14,9 +15,9 @@ type DBHelper struct {
 	DB *gorm.DB
 }
 
-func (dbHelper *DBHelper) Connect(constants Constants, loggerPrinter *log.Logger) {
+func (dbHelper *DBHelper) Connect(constants Constants) {
 	newLogger := logger.New(
-		loggerPrinter, // io writer
+		log.New(os.Stdout, "\r\n", log.LstdFlags), // io writer
 		logger.Config{
 			SlowThreshold:             time.Second, // Slow SQL threshold
 			LogLevel:                  logger.Info, // Log level

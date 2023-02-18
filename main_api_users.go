@@ -1,11 +1,7 @@
 package main
 
 import (
-	"log"
 	"os"
-	"regexp"
-	"strings"
-	"time"
 	"users_api/src/blog"
 	"users_api/src/helpers"
 	"users_api/src/home"
@@ -13,9 +9,8 @@ import (
 	"users_api/src/product"
 	"users_api/src/users"
 
-	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	"github.com/nanmu42/gzip"
+	"github.com/sirupsen/logrus"
 )
 
 func main() {
@@ -26,10 +21,20 @@ func main() {
 	constants.AdminUserId = 79
 
 	//Create module dependencies
-	logger := log.New(os.Stdout, "\r\n", log.LstdFlags)
+
+	//log
+	logrus.SetOutput(os.Stdout)
+	logrus.SetFormatter(&helpers.MyFormatter{TextFormatter: logrus.TextFormatter{
+		FullTimestamp:          true,
+		TimestampFormat:        "2006-01-02 15:04:05",
+		ForceColors:            true,
+		DisableLevelTruncation: true,
+	}})
+	logrus.SetLevel(logrus.DebugLevel)
+	//-----log
 
 	dbHelper := &helpers.DBHelper{}
-	dbHelper.Connect(constants, logger)
+	dbHelper.Connect(constants)
 
 	var emailSender *helpers.EmailSender = helpers.NewEmailSender(constants)
 
@@ -37,36 +42,27 @@ func main() {
 	users.LinkDependencies(dbHelper)
 	product.LinkDependencies(dbHelper, constants)
 	blog.LinkDependencies(dbHelper, constants)
-	orders.LinkDependencies(dbHelper, emailSender, logger, constants)
+	orders.LinkDependencies(dbHelper, emailSender, constants)
 	home.LinkDependencies(&constants)
 
 	gin.SetMode(gin.DebugMode)
-	/*
-		if constants.IsLocal() {
-			gin.SetMode(gin.DebugMode)
-		} else if constants.IsProduction() {
-			gin.SetMode(gin.ReleaseMode)
-		} else {
-			panic(fmt.Sprintf("env '%v' not defined, required: [%v]", constants.Env, constants.AvalaibleEnviroments()))
-		}
-	*/
 
-	router := gin.Default()
+	router := gin.New()
 	//gin.DisableConsoleColor()
 	router.SetTrustedProxies(nil)
-	gin.DefaultWriter = os.Stdout
+	router.Use(helpers.LogRequestsMiddleware())
 
 	//Setup static server
-	router.Use(setCacheToStatic(constants))
+	router.Use(helpers.SetCacheToStaticMiddleware(constants))
 
 	//redirect no-www to www
-	router.Use(helpers.RedirectToWWW(logger, constants))
+	router.Use(helpers.RedirectToWWW(constants))
 
 	router.Static("/admin", "./public/admin-spa")
 	router.Static(constants.StaticFolder, "./public/static")
 
 	//Setup Cors
-	router.Use(corsConf)
+	router.Use(helpers.CorsConf)
 
 	//Setup Api
 	users.AddApiRoutes(router, constants.ApiPrefix)
@@ -76,7 +72,7 @@ func main() {
 
 	//Setup server side rendering
 	templates := []helpers.TemplateModel{}
-	templates = append(templates, commonTemplates...)
+	templates = append(templates, helpers.CommonTemplates...)
 
 	//specific templates
 	product.AddSsrRoutes(router, &templates)
@@ -92,60 +88,4 @@ func main() {
 		router.RunTLS(url, constants.SslInfo.Cert, constants.SslInfo.Key)
 	}
 
-}
-
-var commonTemplates = []helpers.TemplateModel{
-	{
-		Name:       "not-found",
-		PagePath:   "templates/common/not-found.gohtml",
-		LayoutPath: helpers.LAYOUT_A,
-	},
-	{
-		Name:       "fatal-error",
-		PagePath:   "templates/common/fatal-error.gohtml",
-		LayoutPath: helpers.LAYOUT_A,
-	},
-}
-
-var corsConf = cors.New(cors.Config{
-	AllowOrigins:  []string{"*"},
-	AllowMethods:  []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-	AllowHeaders:  []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin, X-Requested-With"},
-	ExposeHeaders: []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin"},
-
-	MaxAge: 12 * time.Hour,
-})
-
-func setCacheToStatic(constants helpers.Constants) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		path := c.Request.URL.Path
-		isAdminSPAContent := strings.HasPrefix(path, "/admin/")
-		if isAdminSPAContent {
-			isAdminSPAContent = isNotAdminRoot(path)
-		}
-		isStaticResources := strings.HasPrefix(path, "/static")
-		isOutOfAPI := !strings.HasPrefix(path, "/api")
-
-		if isAdminSPAContent || isStaticResources {
-			//keep first the header adds and then the setup of gzip, otherwise the headers will be deleted
-			c.Writer.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-			gzip.DefaultHandler().Gin(c)
-		} else if isOutOfAPI {
-			gzip.DefaultHandler().Gin(c)
-		}
-	}
-}
-
-func isNotAdminRoot(path string) bool {
-	var err error = nil
-	var result bool = false
-	start := strings.LastIndex(path, "/")
-	if start != -1 {
-		endpoint := path[start+1:]
-		result, err = regexp.Match(`\w{1,}`, []byte(endpoint))
-		if err != nil {
-			return false
-		}
-	}
-	return result
 }

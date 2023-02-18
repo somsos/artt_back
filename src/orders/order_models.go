@@ -32,6 +32,36 @@ func (o Order) getIdsProduct() []int {
 	return productIds
 }
 
+func (Order) fromOrderResume(oRes OrderResume) Order {
+
+	productsId := utils.FromStringIdsToIntArray(oRes.Products, "|")
+	amounts := utils.FromStringIdsToIntArray(oRes.Amounts, "|")
+	if len(productsId) != len(amounts) {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "products and amount and correspond"})
+	}
+
+	lines := []Lines{}
+	for i2 := range productsId {
+		newLine := Lines{
+			IdOrder:   oRes.Id,
+			IdProduct: productsId[i2],
+			Amount:    amounts[i2],
+		}
+		lines = append(lines, newLine)
+	}
+
+	order := Order{
+		Id:                oRes.Id,
+		Lines:             lines,
+		IdUser:            oRes.Id_user,
+		CreatedAt:         oRes.Created_at,
+		ConfirmedByClient: oRes.Confirmed_by_client,
+		ConfirmedByStaff:  oRes.Confirmed_by_staff,
+	}
+
+	return order
+}
+
 func (o Order) getNewProductsAvailability(products []product.ProductModel, reduce bool) []product.ProductModel {
 	newAvailabilities := []product.ProductModel{}
 	for i := range o.Lines {
@@ -72,4 +102,14 @@ type Lines struct {
 
 func (Lines) TableName() string {
 	return "orders_products"
+}
+
+type OrderResume struct {
+	Id                  int
+	Id_user             int
+	Confirmed_by_client time.Time
+	Confirmed_by_staff  time.Time
+	Created_at          time.Time
+	Products            string
+	Amounts             string
 }

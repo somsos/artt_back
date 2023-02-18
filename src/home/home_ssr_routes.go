@@ -1,11 +1,13 @@
 package home
 
 import (
+	"fmt"
 	"net/http"
 	"users_api/src/blog"
 	"users_api/src/product"
 
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
 )
 
 type HomeSSRHandler struct{}
@@ -13,7 +15,10 @@ type HomeSSRHandler struct{}
 func (HomeSSRHandler) home(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
-	allProducts := productServ.FindOnHomeScreen()
+	id_reg++
+	logrus.Info("Request Id" + fmt.Sprint(id_reg))
+
+	allProducts := productServ.FindAllProductResume(true)
 	allProductsJSONLD := product.ProductModelToArrayJSONLD(*allProducts)
 
 	var allBlogs = blogS.FindOnHomeScreen()

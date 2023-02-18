@@ -471,6 +471,17 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/findByUserLogged \
   | json_pp
 ```
 
+6, Get orders of user logged resumed
+
+- token required
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/findByUserLoggedResume \
+  --request "GET" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NzY1MjM4NjEsImp0aSI6IjEwMiJ9.696BBOuzPX7ohUt1GTcR_ULS2YLTdim9cIQb_v8zbGM" \
+  | json_pp
+```
+
 7, get info payment
 
 ```r
@@ -521,3 +532,6 @@ http://www.artesaniastlaxco_local.com:8000/blogs
 #The Blog's ID must be at the end of the url, and must be precedided by a middle dash (-)
 http://192.168.1.81/blogs/el-titulo-del-blog-1
 ```
+
+
+imagenes, comentarios, likes
