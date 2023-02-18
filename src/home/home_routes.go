@@ -13,7 +13,6 @@ var productServ = product.ProductService{}
 var blogS blog.IBlogService = blog.BlogService{}
 var localInfoLDJson = LocalBusinessLDJSON{}
 var constants *helpers.Constants
-var id_reg = 0
 
 func LinkDependencies(constantsIn *helpers.Constants) {
 	constants = constantsIn
