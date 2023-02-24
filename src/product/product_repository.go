@@ -27,9 +27,9 @@ func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 
 		//add count and raiting comments
 		comments := pr.findAllCommentsOfProduct(allProducts[i].ID)
-		rating, count := pr.getCommentRatingAndCount(allProducts[i], comments)
+		rating := allProducts[i].getCommentRating()
 		allProducts[i].CommentsRating = rating
-		allProducts[i].CommentCount = count
+		allProducts[i].CommentCount = len(comments)
 
 	}
 
@@ -39,7 +39,7 @@ func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 func (pr ProductRepository) findAllProductResume(homeScreen bool) *[]ProductModel {
 
 	allProductsResume := []ProductResume{}
-	q := "select id, name, description, price, comments, images, likes, availability from products_resume"
+	q := "select id, name, description, price, comments, images, likes, availability, comments_rating from products_resume"
 	if homeScreen {
 		q += " where on_home_screen is not null"
 	}
@@ -52,27 +52,6 @@ func (pr ProductRepository) findAllProductResume(homeScreen bool) *[]ProductMode
 	}
 
 	return &allProducts
-}
-
-func (pr ProductRepository) getCommentRatingAndCount(product ProductModel, comments []Comment) (rating float32, count int) {
-	count = len(comments)
-
-	//get average rating
-	var total int = 0
-	for j := range comments {
-		total = total + comments[j].Stars
-		if comments[j].ResponseTo > 0 {
-			count--
-		}
-	}
-
-	if total == 0 && count == 0 {
-		rating = 0
-	} else {
-		rating = float32(total) / float32(count)
-	}
-
-	return rating, count
 }
 
 func (pr ProductRepository) cleanRepitedOnHomeScreen(allProducts *[]ProductModel) {
@@ -128,15 +107,37 @@ func (pr ProductRepository) FindById(id int) (finded *ProductModel) {
 
 	finded.Comments = pr.findAllCommentsOfProduct(finded.ID)
 
-	rating, count := pr.getCommentRatingAndCount(*finded, finded.Comments)
+	rating := finded.getCommentRating()
 	finded.CommentsRating = rating
-	finded.CommentCount = count
+	finded.CommentCount = len(finded.Comments)
 
 	return finded
 }
 
-func (ProductRepository) delete(toDelete *ProductModel) *ProductModel {
-	dbHelper.DB.Delete(toDelete)
+func (pr ProductRepository) delete(toDelete *ProductModel) *ProductModel {
+	tx := dbHelper.DB.Delete(toDelete)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleteing product"})
+	}
+
+	//delete comments of the product
+	comments2 := pr.findAllCommentsOfProduct(toDelete.ID)
+	if len(comments2) > 0 {
+		tx2 := dbHelper.DB.Delete(comments2)
+		if tx2.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleteing comments product"})
+		}
+	}
+
+	//mark as deleted product images
+	pr.findProductImages(toDelete)
+	if len(toDelete.Images) > 0 {
+		tx3 := dbHelper.DB.Delete(toDelete.Images)
+		if tx3.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting product images"})
+		}
+	}
+
 	return toDelete
 }
 

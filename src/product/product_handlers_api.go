@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"users_api/src/crypto"
 	"users_api/src/errorss"
 	"users_api/src/helpers"
 	"users_api/src/users"
@@ -192,7 +191,7 @@ func (pah ProductApiHadler) bindComment(c *gin.Context) Comment {
 	return commentReceived
 }
 
-func (ProductApiHadler) ifIsNotAdminUserUnsetAdminProperties(token *crypto.TokenModel, product *ProductModel) {
+func (ProductApiHadler) ifIsNotAdminUserUnsetAdminProperties(token *helpers.TokenModel, product *ProductModel) {
 	if !usrServ.CheckRol([]string{"admin"}, token) {
 		//if is not admin user he can't set IsHiddenAdmin
 		product.IsHiddenAdmin = time.Time{}
