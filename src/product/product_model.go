@@ -63,10 +63,33 @@ func (ProductModel) fromProductResume(r ProductResume) ProductModel {
 	p.Price = r.Price
 	p.Availability = r.Availability
 	p.Comments = comments
+	p.CommentCount = len(comments)
 	p.Images = images
 	p.Likes = r.Likes
+	p.CommentsRating = r.Comments_rating
 
 	return p
+}
+
+func (p ProductModel) getCommentRating() (rating float32) {
+	count := len(p.Comments)
+
+	//get average rating
+	var total int = 0
+	for j := range p.Comments {
+		total = total + p.Comments[j].Stars
+		if p.Comments[j].ResponseTo > 0 {
+			count--
+		}
+	}
+
+	if total == 0 && count == 0 {
+		rating = 0
+	} else {
+		rating = float32(total) / float32(count)
+	}
+
+	return rating
 }
 
 type ProductImage struct {
@@ -169,12 +192,13 @@ func (Comment) TableName() string {
 }
 
 type ProductResume struct {
-	Id           int
-	Name         string
-	Description  string
-	Price        int
-	Comments     string
-	Images       string
-	Likes        int
-	Availability uint
+	Id              int
+	Name            string
+	Description     string
+	Price           int
+	Comments        string
+	Images          string
+	Likes           int
+	Availability    uint
+	Comments_rating float32
 }

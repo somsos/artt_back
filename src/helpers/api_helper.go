@@ -7,7 +7,6 @@ import (
 	"mime/multipart"
 	"strconv"
 	"strings"
-	"users_api/src/crypto"
 	"users_api/src/errorss"
 
 	"github.com/gin-gonic/gin"
@@ -71,25 +70,25 @@ func (ApiHelper) HandleSSRError(c *gin.Context) {
 	}
 }
 
-func (ApiHelper) GetRequiredToken(c *gin.Context) *crypto.TokenModel {
+func (ApiHelper) GetRequiredToken(c *gin.Context) *TokenModel {
 	headerToken := c.Request.Header["Token"]
 	if len(headerToken) == 0 {
 		panic(errorss.ErrorResponseModel{HttpStatus: 401, Cause: "Token header required"})
 	}
 	plainToken := headerToken[0]
-	token := crypto.ParseRequiredToken(plainToken)
+	token := ParseRequiredToken(plainToken)
 
 	return token
 }
 
-func (ApiHelper) GetOptionalToken(c *gin.Context) *crypto.TokenModel {
+func (ApiHelper) GetOptionalToken(c *gin.Context) *TokenModel {
 	headerToken := c.Request.Header["Token"]
-	defaulToken := &crypto.TokenModel{IdUser: 1}
+	defaulToken := &TokenModel{IdUser: 1}
 	if len(headerToken) == 0 {
 		return defaulToken
 	}
 	plainToken := headerToken[0]
-	token := crypto.ParseOptionalToken(plainToken)
+	token := ParseOptionalToken(plainToken)
 	if token == nil {
 		return defaulToken
 	}

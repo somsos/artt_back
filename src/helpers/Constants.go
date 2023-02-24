@@ -48,6 +48,7 @@ type Constants struct {
 	FrontVersion        string
 	StaticFolder        string
 	WebComponentsFolder string
+	JwtSecret           string
 	SMTP                SMTPCredentials
 	PaymentInfo         PaymentInfomation
 	SslInfo             SslInformation
@@ -166,6 +167,7 @@ func (c *Constants) loadRoutesInfoInfo() {
 	c.Domain = os.Getenv("DOMAIN")
 	c.Port = os.Getenv("PORT")
 	c.Protocol = os.Getenv("PROTOCOL")
+	token_secret = os.Getenv("JWT_SECRET")
 
 	c.ApiPrefix = "/api"
 	tempPort := ""

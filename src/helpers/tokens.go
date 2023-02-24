@@ -1,4 +1,4 @@
-package crypto
+package helpers
 
 import (
 	"crypto/rand"
@@ -13,7 +13,10 @@ import (
 )
 
 const added_secret = "treeVerde"
-const token_secret = "temporal"
+
+// is loaded in loadRoutesInfoInfo of Constants
+var token_secret = ""
+
 const token_expire_minutes = 60 * 4
 
 type TokenModel struct {

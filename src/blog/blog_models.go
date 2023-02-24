@@ -56,6 +56,44 @@ func toSlug(str string) string {
 	return str
 }
 
+func (BlogModel) fromResume(br BlogResume) BlogModel {
+	comments := new(BlogComment).fromConcatIds(br.Comments)
+
+	result := BlogModel{}
+
+	result.Id = br.Id
+	result.Title = br.Title
+	result.Author = br.Author
+	result.Abstract = br.Abstract
+	result.CreatedAt = br.Created_at
+	result.UpdatedAt = br.Updated_at
+	result.OnHomeScreen = br.On_home_screen
+	result.Likes = br.Likes
+	result.Comments = comments
+	result.CommentCount = len(comments)
+	result.CommentsRating = br.Comments_rating
+
+	return result
+}
+
+func (b BlogModel) getCommentRating() {
+	commentsAmount := len(b.Comments)
+
+	var total int = 0
+	for j := range b.Comments {
+		total = total + b.Comments[j].Rating
+		if b.Comments[j].ResponseTo > 0 {
+			commentsAmount--
+		}
+	}
+
+	if total == 0 && commentsAmount == 0 {
+		b.CommentsRating = 0
+	} else {
+		b.CommentsRating = float32(total) / float32(commentsAmount)
+	}
+}
+
 func (b BlogModel) getImageUrl() string {
 	return fmt.Sprintf(constants.UrlBlogImage, strconv.Itoa(b.Id), b.UpdatedAt.Format(time.RFC3339))
 }
@@ -240,4 +278,17 @@ type ReviewRating struct {
 	BestRating  uint8  `json:"bestRating"`
 	RatingValue uint8  `json:"ratingValue"`
 	WorstRating uint8  `json:"worstRating"`
+}
+
+type BlogResume struct {
+	Id              int
+	Title           string
+	Author          string
+	Abstract        string
+	Created_at      time.Time
+	Updated_at      time.Time
+	On_home_screen  time.Time
+	Likes           int
+	Comments        string
+	Comments_rating float32
 }
