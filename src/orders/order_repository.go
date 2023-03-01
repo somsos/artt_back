@@ -73,10 +73,11 @@ func (dbh OrderRepository) findOrderProducts(order *Order) {
 
 	for j := range order.Lines {
 		var product product.ProductModel
-		dbHelper.DB.Find(&product, order.Lines[j].IdProduct)
+		dbHelper.DB.Unscoped().Find(&product, order.Lines[j].IdProduct)
 		order.Lines[j].Name = product.Name
 		order.Lines[j].Price = product.Price
 		order.Lines[j].Manufacturer = product.Manufacturer
+		order.Lines[j].DeletedAt = product.DeletedAt
 	}
 }
 

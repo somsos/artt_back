@@ -13,12 +13,6 @@ type OrderHandlerApi struct {
 func (OrderHandlerApi) save(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
-	/*
-		token := apiHelper.GetRequiredToken(c)
-		if !usrServ.CheckRol([]string{"blogs", "admin"}, token) {
-			panic(errorss.UnAuthUser)
-		}
-	*/
 	newOrder := getOrderFromRequest(c)
 
 	token := apiHelper.GetOptionalToken(c)
@@ -131,6 +125,27 @@ func (OrderHandlerApi) checkSoldOutProductIds(c *gin.Context) {
 	soldOutProducts := orderServ.checkSoldOutProductIds(idOrder)
 
 	c.JSON(http.StatusOK, soldOutProducts)
+}
+
+func (OrderHandlerApi) calcShipCost(c *gin.Context) {
+	//input
+	defer apiHelper.HandleApiError(c)
+
+	token := apiHelper.GetRequiredToken(c)
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	total := orderServ.getEstafetaCostAprox(token.IdUser, idOrder)
+
+	//response
+	type shippingCostResponse struct {
+		ShippingCostAprox uint `json:"shippingCostAprox"`
+	}
+
+	resp := shippingCostResponse{}
+	resp.ShippingCostAprox = total
+
+	c.JSON(http.StatusOK, resp)
+
 }
 
 //==========

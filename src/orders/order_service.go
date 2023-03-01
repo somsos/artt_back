@@ -103,7 +103,7 @@ func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 		if err != nil {
 			logrus.Errorf("Error email not sended for orderId %d: %s", confirmed.Id, err.Error())
 		} else {
-			logrus.Errorf("Email sended for orderId %d", confirmed.Id)
+			logrus.Info(fmt.Sprintf("Email sended for orderId %d", confirmed.Id))
 		}
 	}()
 
@@ -130,21 +130,28 @@ func (os OrderService) confirmByClient(idOrder int, idUser uint) *Order {
 	os.updateProductsAvailability(*order, true)
 
 	orderConfirmedByClient := orderRepo.updateField(idOrder, "confirmed_by_client", time.Now())
+	paid := order.getTotal()
+	orderRepo.updateField(idOrder, "paid", paid)
+	orderConfirmedByClient.Paid = paid
 
 	//send email to client that the payment will be validated
 	go func() {
 		err := emailSender.SendEmail(user.Email, "Revisando pago", checkingPayment)
 		if err != nil {
-			logrus.Print("Error email not sended: " + err.Error())
+			logrus.Error("Error email not sended: " + err.Error())
+		} else {
+			logrus.Info(fmt.Sprintf("Email sended for orderId %d", order.Id))
 		}
 	}()
 
 	//send email to staff to start to check the payment
 	checkPaymentCustomized := fmt.Sprintf(checkPayment, user.FullName, user.Email, user.Phone, user.ID, orderConfirmedByClient.Id)
 	go func() {
-		err2 := emailSender.SendEmail("mario51marquez@gmail.com", "Pedido confirmado por cliente", checkPaymentCustomized)
+		err2 := emailSender.SendEmail("mario51marquez@gmail.com", "Pago confirmado por "+user.Email, checkPaymentCustomized)
 		if err2 != nil {
-			logrus.Print("Error email not sended: " + err2.Error())
+			logrus.Error("Error email not sended: " + err2.Error())
+		} else {
+			logrus.Info(fmt.Sprintf("Email sended for orderId %d", order.Id))
 		}
 	}()
 
@@ -198,4 +205,38 @@ func (OrderService) checkAvailability(productsToCheck []product.ProductModel, pr
 		}
 	}
 	return soldOuts
+}
+
+func (os OrderService) getEstafetaCostAprox(idUser uint, idOrder int) uint {
+	order := os.findById(idOrder)
+	if order.ShippingCostAprox > 0 {
+		// it means that the calc was already made
+		return order.ShippingCostAprox
+	}
+
+	shipping := Shipping{}
+	shipping.quote = "1"
+
+	shipping.boxCMHigh = "12"
+	shipping.boxCMLong = "32"
+	shipping.boxCMWidth = "20"
+
+	shipping.boxKgWeight = "2"
+	shipping.ZipOrigin = "90300"
+
+	user := usrServ.FindById(idUser)
+	shipping.ZipDestination = user.Zip
+
+	if shipping.ZipDestination == "" || len(shipping.ZipDestination) != 5 {
+		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Error verifique su codigo postal"})
+	}
+
+	total := shipping.getEstafetaCostAprox()
+	// Colchon para que mejor sobre y no falte
+	total += 100
+
+	orderRepo.updateField(order.Id, "shipping_cost_aprox", total)
+
+	return uint(total)
+
 }

@@ -18,6 +18,8 @@
   - [SSR (Server side render)](#ssr-server-side-render)
     - [Products](#products)
     - [Blogs](#blogs)
+    - [Consultas externas](#consultas-externas)
+    - [Crear alpine con curl](#crear-alpine-con-curl)
 
 ## TODO
 
@@ -467,7 +469,7 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders \
 ```r
 curl http://www.artesaniastlaxco_local.com:8000/api/orders/findByUserLogged \
   --request "GET" \
-  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTYwMTAyMzQsImp0aSI6IjIifQ.wk5HVH6fW4H5Q6xqWz32ACDSq3KGVBKGntYWzRiUSVc" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2Nzc2NjE4MjMsImp0aSI6IjEwMiJ9.qaL7s10gZGLAsbCPVVTjLt1DjHUXI88Fpf-NQ2OL_Rw" \
   | json_pp
 ```
 
@@ -491,7 +493,7 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/paymentInfo \
   | json_pp
 ```
 
-8, get sold out products of a order
+8, get sold out products of an order
 
 - It will check if any of the products of the order indicated by its id
   in the path, there is some sold out product.
@@ -503,6 +505,15 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/paymentInfo \
 
 ```r
 curl http://www.artesaniastlaxco_local.com:8000/api/orders/53/checkSoldOutProductIds --request "GET"
+```
+
+9, get ship cost aproximation
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/calcShipCost \
+  --request "GET" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2Nzc1NTg3NTgsImp0aSI6IjEwMiJ9.Zb5WdQryUVZ2mxdttnahpLgKFCN2sQEV9xhJj_MF3Rw" \
+  | json_pp
 ```
 
 ## SSR (Server side render)
@@ -533,5 +544,68 @@ http://www.artesaniastlaxco_local.com:8000/blogs
 http://192.168.1.81/blogs/el-titulo-del-blog-1
 ```
 
+### Consultas externas
 
-imagenes, comentarios, likes
+Consultar a ups cotizacion de envio, y con grep filtrar solo el total
+
+```bash
+curl 'https://wwwapps.ups.com/ctc/results' \
+  -X POST \
+  -H 'User-Agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/110.0' \
+  -H 'Accept: text/html, */*; q=0.01' \
+  -H 'Accept-Language: en-US,en;q=0.5' \
+  -H 'Accept-Encoding: gzip, deflate, br' \
+  -H 'Content-Type: application/x-www-form-urlencoded; charset=UTF-8' \
+  -H 'Referer: https://wwwapps.ups.com/ctc/request?loc=es_MX&appId=fctc' \
+  -H 'X-Requested-With: XMLHttpRequest' \
+  -H 'Origin: https://wwwapps.ups.com' \
+  -H 'Sec-Fetch-Dest: empty' \
+  -H 'Sec-Fetch-Mode: cors' \
+  -H 'Sec-Fetch-Site: same-origin' \
+  -H 'Connection: keep-alive' \
+  -H 'Cookie: sharedsession=39df5ea3-dfdc-4768-aee6-2751fa21dfb1:m; ups_language_preference=es_MX; AKA_A2=A; _abck=DB0FD09BB9F279C6D22F920F016ACF7A~0~YAAQBCwtFyyIIIuGAQAAbgCrkwnDWtik4MFcy6P4NRdfyGuPBN9Y+eoQmc6gmvXnmQg+gkuI7h2p/c1NkwjH2tL7axaoQ2fgAeD3RiSR8nA1DMlo+njFDWDKCwDnzulew90j+Wk5UAZscA6fNksFzaBpoPKhhc4gzycYnPo9zviEvyGrKx7geQb0sQHEFzHXfGSKR8wER8CZMcge/y7c6slj6d0jFmYNyEtMPLZmKnOae/peARIKOCGao05xlnPC5uYNGL+uUCYqQ5npp3w2fDmtn4SSyQyG9pr/WYaDF+B7kj7LJXFF2sFbwvVIOUnbVgMlMyHkpPgsDqTkSJRCPpc7Iwi8J5/RUOw873lpGz+jgthzHrfJRfHhFueuSl1I+nRq7yBMVi7r9Y4YDXoKPInvEjO6~-1~-1~1677518242; ak_bmsc=EB1C390AAA7B6C96A5781435190AADE5~000000000000000000000000000000~YAAQESwtFxw6cZOGAQAAIQKokxINNpSGtoIohK07RvwAqLKvV4vxsteW6QnzmcJAB/SyWGEpBu1o5ZY09W0Ng1qUctycr0s32qpiIL3dqQLjhk/SCHDrqphl1nhoL8GrO6FXCGOu7ny4/5nCuQqdxiKszoWIJ1ZcEadPAfFS1DPyXfDoeKW0+p4Jcum4vrt3oGLpREg60tsZe964Rzd72X6iqgDlml7A7fZotP7LAPSDxDHvpNyNABZDqGTMk44cycsQVC+ieplN8BKmDJo4InKobnn9bdUeJdy+rzB+p2Wo7CXlUAEgCr9Zp5KzCcrmEdIvlh7e5p9bSKBz6QSgMPigXlq60qxmGOfVDcN8Iww8UUcrO1rUCr+fYoXZxxozzAniD4dPTnvL; bm_sz=638A5AF3D19B155DAE010B1D53D8D847~YAAQESwtFx46cZOGAQAAIQKokxJrWzsDEvo+vsIK+ecj8qo96RiMvSjmQs4cEcJkd7swMdcIBSD4nkmeU13IlHSCLnJBOAjgE8wq8W2icuzm3cuLe3Rl+Je46Mm1MofgnuY430ZgW1qCALjOxrPg5BNPjUwCFcbxn9wws3vIb+07i8AHEkDIrviTMqGJTwkv7jjAdUxVcPIwRhDZnlePvkmr98pfdg7pMW4fEerhrG8bwbCULb6Gy2bXajgsjeqierESbtkkx0oYKoiaoVG2X6TI1v0bR+Y1exxA3Guypf8=~3687474~3163459; PIM-SESSION-ID=PdneJALra0OEMv8g; utag_main=v_id:018693a80ab8001b50a6404ec96c0504e00320110086e$_sn:1$_se:25$_ss:0$_st:1677517761224$ses_id:1677514508984%3Bexp-session$_pn:5%3Bexp-session$fs_sample_user:false%3Bexp-session$dc_visit:1$dc_event:25%3Bexp-session$vapi_domain:ups.com$_prevpage:wwwapps%3Amx%3Aes%3Actc%3Arequest%3Bexp-1677519561185$_prevpageid:shipping%2Fwwdt%2Ftim(1ent).html%3Bexp-1677519561186; CONSENTMGR=consent:true%7Cts:1677514509000; s_fid=78AE5E3859993E8A-2226EA35861B6FF0; s_nr=1677515961242-New; s_vnum=1677650400797%26vn%3D1; s_invisit=true; dayssincevisit=1677515961242; dayssincevisit_s=First%20Visit; s_cc=true; HASSEENNOTICE=TRUE; CTCSessionDataV5=5b034f3cc637492e9067a9f85276778e:T27sXeD4yqLFLxETp5wS6Rl0HYjpr6kQxqyMR6rGbgw=' \
+  -H 'Pragma: no-cache' \
+  -H 'Cache-Control: no-cache' \
+  -H 'TE: trailers' \
+  --data-raw 'timeOnlyRts=false&ctcModPkgType=null&ivrPkgType=null&ctcModAccountFlag=show&ctcModLoginStatus=null&ctcModuleWeight=null&ctcModuleWeightType=null&importFlag=&assume=&rtsFlag=&destCtyCurrency=&destCtyDimUnit=&destCtyUom=&destCtyUomKey=&afcity=null&afpostal=null&afcountry=null&prefCity=null&prefPostal=null&prefcountry=null&addressCountry=null&userId=&A_Resi=null&isResidential=null&addressDiffFromBook=NO&addressBookCompanyOrName=&addresseName=&addressLine1=&addressLine2=&addressLine3=&addressCity=null&addressZip=null&resComDet=null&addressBookState=null&requestor=&requestor=&taxIndicator=null&DeSurInd=null&AccNum=null&returnURL=null&page=shipping%2Fwwdt%2Ftim(1ent).html&loc=es_MX&lanCancelURL=&packageLetter=null&selectedAccountNumber=&selectedAccountClassification=null&isSelectedAccountABREnabled=&isSelectedAccountGBPalletEnabled=null&accImsFlag=false&accType=null&accSelectedCountry=null&jsDisabled=null&isAccountSelected=null&modDestResidetail=null&destRes=null&modWeightUnit=null&modDimUnit=null&modContainer=null&modWeight=null&modLength=null&modWidth=null&modHeight=null&modDeclValue=null&modDropOfChoice=null&modPickUpMethod=null&modDailyPickUp=null&modValueAdded=null&modPickUpMethod1=null&modPickupAdded=null&modRequestor=null&modCustomValue=null&modSameValue=null&isModifyClicked=null&modOrigCity=null&modOrigZip=null&modOrigCountry=null&modDestCity=null&modDestZip=null&modDestCountry=null&selectpackaging=null&mypacking=Mis+Empaques&upsletter=UPS+Envelope&expressbox=UPS+Express+Box&smallbox=UPS+Express+Box+-+Small&mediumbox=UPS+Express+Box+-+Medium&largebox=UPS+Express+Box+-+Large&tube=UPS+Tube&pack=UPS+Pak&tenkg=UPS+Worldwide+Express+10KG+Box&twentyfivekg=UPS+Worldwide+Express+25KG+Box&palletPkgType=Pallet&timeOnlyCountries=AS%2CAD%2CAI%2CAG%2CAM%2CAW%2CBB%2CBY%2CBZ%2CBJ%2CBT%2CBW%2CVG%2CBN%2CBF%2CKH%2CCV%2CCF%2CTD%2CCG%2CCK%2CDM%2CGQ%2CER%2CFO%2CFJ%2CGF%2CPF%2CGA%2CGM%2CGE%2CGL%2CGD%2CGP%2CGU%2CGN%2CGW%2CGY%2CHT%2CIS%2CJM%2CKI%2CLA%2CLB%2CLS%2CLR%2CLI%2CMK%2CMG%2CMV%2CML%2CMH%2CMQ%2CMR%2CFM%2CMC%2CMN%2CMS%2CMP%2CME%2CNA%2CNP%2CAN%2CNC%2CNE%2CNF%2CPW%2CPG%2CRE%2CSM%2CSN%2CSC%2CSL%2CSB%2CKN%2CLC%2CVC%2CSR%2CSZ%2CSY%2CTJ%2CTG%2CTO%2CTT%2CTC%2CTV%2CUZ%2CVU%2CWF%2CWS%2CYE&simpleRateXS=Extrapeque%26ntilde%3B&simpleRateS=Peque%26ntilde%3Bo&simpleRateM=Mediano&simpleRateL=Grande&simpleRateXL=Extra+grande&isOrigDestDutiable=false&nrfErrorFreightForward=&promoDiscountEligible=&billableWeightIndicator=&customerClassificationCode=&abrEligible=&useAcc=null&modAccNumIn=null&ctcModuleLogin=null&quoteTypeQcc=estimateTimeCost.x&origtype=&datevalue=&noofpackages=1&quoteselected=estimateTimeCost.x&nextclicked=next&fromaddORcountry=&itsQuickquote=no&onChangeAccValue=&quickQuoteTypePackageLetter=&transitTimeSelected=&shipmentTypeFreight=smallORPallet&origCurrency=MXN&usPR=&dismissLink=&metricUnit=CM&containerSelected=21&fromCountryChange=false&toCountryChange=false&ratingQuoteTypeTime=null&ratingQuoteTypeDetail=null&ratingQuoteTypePackage=null&ratingQuoteTypeLetter=null&ratingHowWillRetail=null&ratingHowWillDriver=null&ratingHowWillDotCom=null&ratingHowWillOneEight=null&ratingDailyPick=null&ratingPackType=null&ratingDestTypeRes=null&ratingOrigTypeRes=&ratingDestTypeComm=null&preferenceaddresskey=000&palletselected=0&refreshmod1=&shipDate=2023-03-03&accountPrefpickup=null&accountPrefgiveDriver=null&palletEligable=null&imsStatus=null&ipaParameter=&DAF=&HFP=&ddoPref=false&pickupSupportIndicator=true&countriesToCheckDropOffLocations=true&countriesSupportingPickupsDomestic=US%2CPR&shipmenttype=smallPkg&quoteType=estimateTimeCost.x&pageRenderName=summaryResults&quoteType=quickTimeCost&quoteType=quickTimeCost&quoteType=estimateTimeCost.x&quoteType=transitTimeOnly&origCountry=MX&origPostalCode=90300&origCity=APIZACO&origStates=&casuiCountrySearch=MX&casuiStreetSearch=&casuiPostalCodeSearch=&casuiCitySearch=&casuiStateSearch=emptyState&casuiPrefix=orig&casuiId=City&shipmentType=smallPkg&destCountry=MX&destPostalCode=09750&destCity=Iztapalapa&destStates=&uapDetails_locationId=&uapDetails_CompanyName=&uapDetails_AddressLine1=&uapDetails_AddressLine2=&uapDetails_City=&uapDetails_State=&uapDetails_Zip=&uapDetails_Phone=&uapDetails_Country=&destResident=01&pickerDate=03%2F03%2F2023&currencyScalar=&currencyUnits=MXN&weight=1&weightType=KGS&packagesMod1=1&pickupPrefSel=0&deliveryPrefSel=0&destPostal=09750&destCity=IZTAPALAPA&origPostal=90300&origCity=APIZACO&recalculateAccessorials=&simpleRateSel=&panel2dropdownSR=&panel2dropdown=21&btnSimpleRate=on&shipDimUnitSR=IN&packageLength=&packageWidth=&packageHeight=&container=21&length1=46&width1=32&height1=10&diUnit=CM&weight1=2&shipWeightUnit=KGS&packages=1&sameValues=YES&currency1=2000&declaredValCurrencyUnit=MXN&page=accessorialModule&origCurrency=&modValueAdded=null&currency=null&destinationCountryRequiresCODAmount=true&defaultCODCurrencyForDestination=MXN&inches=pulgadas&codAmount=&DCALL=DCALL&signRequiredALL=DSS&return_label=ERL&return_label_coc=ERL&pickupMethod1=1&WWEFMT=&WWEFIT=&ctc_second_submit=10' \
+  | gunzip \
+  | grep -oP '<strong id="grandTotalRow0">\K[^<\/strong>]+' > resp_data.html
+
+# ===== Acortado
+```
+
+Consultar a Estafea
+
+```bash
+curl 'https://cotizadorsitecorecms.azurewebsites.net/Cotizador/' \
+  -X POST \
+  -H 'User-Agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/110.0' \
+  -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8' \
+  -H 'Accept-Language: en-US,en;q=0.5' \
+  -H 'Accept-Encoding: gzip, deflate, br' -H 'Content-Type: application/x-www-form-urlencoded' \
+  -H 'Origin: https://cotizadorsitecorecms.azurewebsites.net' \
+  -H 'Connection: keep-alive' \
+  -H 'Referer: https://cotizadorsitecorecms.azurewebsites.net/?lang=0' \
+  -H 'Cookie: __RequestVerificationToken=NWNHMOMYRpplVMIb2BdZmAx_8_MjarSefNSSVThwrbXhfA_5gVuDQeX-zcu1p_M_lzk6TknNdpp6YRHb9c1ZjCTqk9KesEsYlGQsdFG1y9Q1; ARRAffinity=4a438dcdd7b5e55c39bf9aad1359c76c48fd83437f5256e4cee02ef734544404; ARRAffinitySameSite=4a438dcdd7b5e55c39bf9aad1359c76c48fd83437f5256e4cee02ef734544404' \
+  -H 'Upgrade-Insecure-Requests: 1' \
+  -H 'Sec-Fetch-Dest: iframe' \
+  -H 'Sec-Fetch-Mode: navigate' \
+  -H 'Sec-Fetch-Site: same-origin' \
+  -H 'Sec-Fetch-User: ?1' \
+  -H 'Pragma: no-cache' \
+  -H 'Cache-Control: no-cache' \
+  --data-raw '__RequestVerificationToken=76swXw5gVSOzFQdRW8Hcj-HVslVn_gIX4IXCk76bpQkZxarlbzecF-oHrjOIDi7caxybgAAYJXYcgjnTc4-9VS8xcArQAqcecVzvLXGkQUI1&zipCodeOri=90300&zipCodeDes=20400&typeRateQuote=1&weightPackage=2&highPackage=12&longPackage=32&widthPackage=19' \
+  | gunzip \
+  | grep -oP '<div id="cost_total_0">\K[^<\/div>]+' > stafeta_total.html
+
+#Nota: existen los precios cost_total_0, cost_total_1 y cost_total_2, pero
+#es el 0 el que al parecer, es el unico que siempre esta, ya que el 1 y 2
+#en determinadas ocaciones no lo regresa.
+```
+
+### Crear alpine con curl
+
+```dockerfile
+FROM alpine:3.16
+RUN apk add curl
+```

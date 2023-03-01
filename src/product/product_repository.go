@@ -86,7 +86,7 @@ func (pr ProductRepository) save(toSave *ProductModel) *ProductModel {
 }
 
 func (pr ProductRepository) FindByIds(ids []int) (products []ProductModel) {
-	tx1 := dbHelper.DB.Find(&products, ids)
+	tx1 := dbHelper.DB.Unscoped().Find(&products, ids)
 	if tx1.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding products by Ids: " + tx1.Error.Error()})
 	}

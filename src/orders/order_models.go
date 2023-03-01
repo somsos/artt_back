@@ -18,6 +18,8 @@ type Order struct {
 	DeletedAt         gorm.DeletedAt `json:"-"`
 	ConfirmedByClient time.Time      `json:"confirmedByClient"`
 	ConfirmedByStaff  time.Time      `json:"confirmedByStaff"`
+	Paid              uint           `json:"paid"`
+	ShippingCostAprox uint           `json:"shippingCostAprox"`
 }
 
 func (Order) TableName() string {
@@ -88,6 +90,15 @@ func (o Order) getNewProductsAvailability(products []product.ProductModel, reduc
 	return newAvailabilities
 }
 
+func (o Order) getTotal() (total uint) {
+	for i := range o.Lines {
+		unitaryPrice := o.Lines[i].Price
+		amout := o.Lines[i].Amount
+		total += uint(unitaryPrice * amout)
+	}
+	return total
+}
+
 type Lines struct {
 	IdOrder      int            `json:"idOrder"`
 	IdProduct    int            `json:"idProduct"`
@@ -97,7 +108,7 @@ type Lines struct {
 	Manufacturer uint           `json:"manufacturer" gorm:"-:all"`
 	CreatedAt    time.Time      `json:"-"`
 	UpdatedAt    time.Time      `json:"-"`
-	DeletedAt    gorm.DeletedAt `json:"-"`
+	DeletedAt    gorm.DeletedAt `json:"deletedAt"`
 }
 
 func (Lines) TableName() string {

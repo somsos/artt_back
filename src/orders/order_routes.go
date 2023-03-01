@@ -50,4 +50,6 @@ func AddApiRoutes(r *gin.Engine, prefix string) {
 
 	r.GET(prefix+"/orders/paymentInfo", orderHanderApi.getPaymentInfo)
 
+	r.GET(prefix+"/orders/:id/calcShipCost", orderHanderApi.calcShipCost)
+
 }
