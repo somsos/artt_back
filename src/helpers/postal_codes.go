@@ -31,7 +31,7 @@ func (p *Place) GetByCP() error {
 
 	code := fmt.Sprintf("%v", p.Code)
 	command := "cat " + dbName + " | grep '" + code + "' | head -n1 | cut -d '|' -f1,4,5"
-	cmd, err2 := exec.Command("bash", "-c", command).Output()
+	cmd, err2 := exec.Command("sh", "-c", command).Output()
 	if err2 != nil {
 		return err2
 	}
