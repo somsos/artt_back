@@ -15,6 +15,7 @@
       - [Blog Likes](#blog-likes)
       - [Blog Comments](#blog-comments)
     - [API Orders](#api-orders)
+    - [API Postal Codes](#api-postal-codes)
   - [SSR (Server side render)](#ssr-server-side-render)
     - [Products](#products)
     - [Blogs](#blogs)
@@ -515,6 +516,22 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/calcShipCost \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2Nzc1NTg3NTgsImp0aSI6IjEwMiJ9.Zb5WdQryUVZ2mxdttnahpLgKFCN2sQEV9xhJj_MF3Rw" \
   | json_pp
 ```
+
+
+### API Postal Codes
+
+CAUTION: This endpoint needs the file /artt/dep/postal_codes_db.txt, that
+is from [correosdemexico.gob.mx](https://www.correosdemexico.gob.mx/SSLServicios/ConsultaCP/CodigoPostal_Exportar.aspx)
+and then transformaed to a linux format with `iconv --from-code=ISO-8859-15 original.txt -o good.txt`
+
+1, get State and municipe from pastal code
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/postalCode/90250 --request "GET" \
+  | json_pp
+```
+
+
 
 ## SSR (Server side render)
 
