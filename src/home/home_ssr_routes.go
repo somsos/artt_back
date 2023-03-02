@@ -3,6 +3,7 @@ package home
 import (
 	"net/http"
 	"users_api/src/blog"
+	"users_api/src/errorss"
 	"users_api/src/helpers"
 	"users_api/src/product"
 
@@ -35,12 +36,12 @@ func (HomeSSRHandler) getPostalCode(c *gin.Context) {
 
 	defer apiHelper.HandleApiError(c)
 
-	cp := apiHelper.GetIntParam(c, "cp")
+	cp := c.Param("cp")
 
 	place := helpers.Place{Code: cp}
 	err := place.GetByCP()
 	if err != nil {
-		panic(err)
+		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: err.Error()})
 	}
 
 	c.JSON(http.StatusOK, &place)

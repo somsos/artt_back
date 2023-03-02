@@ -14,7 +14,7 @@ const dbName = "/artt/dep/postal_codes_db.txt"
 type Place struct {
 	State    string
 	Municipe string
-	Code     int
+	Code     string
 }
 
 func (p *Place) GetByCP() error {
@@ -46,7 +46,7 @@ func (p *Place) GetByCP() error {
 	}
 
 	var err3 error
-	p.Code, err3 = strconv.Atoi(respPart[0])
+	p.Code = respPart[0]
 	if err3 != nil {
 		return err3
 	}
@@ -56,7 +56,12 @@ func (p *Place) GetByCP() error {
 }
 
 func (p *Place) validateCode() error {
-	if p.Code < 10000 || p.Code > 99999 {
+	_, err1 := strconv.Atoi(p.Code)
+	if err1 != nil {
+		return errors.New(fmt.Sprintf("-is not a number, %v\n", p.Code))
+	}
+
+	if len(p.Code) == 4 {
 		return errors.New(fmt.Sprintf("-code must have five digits, %v\n", p.Code))
 	}
 	return nil
