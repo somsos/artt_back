@@ -2,7 +2,9 @@ package blog
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -27,6 +29,73 @@ type BlogModel struct {
 
 func (BlogModel) TableName() string {
 	return "blogs"
+}
+
+func (b BlogModel) getUrl() string {
+	return fmt.Sprintf("%v/%v/%v-%v", constants.BackUrl, "blogs", toSlug(b.Title), b.Id)
+}
+
+func toSlug(str string) string {
+	str = strings.TrimSpace(str) // trim
+	str = strings.ToLower(str)
+
+	// remove accents, swap ñ for n, etc
+	from := "àáäâèéëêìíïîòóöôùúüûñç·/_,:;"
+	to := "aaaaeeeeiiiioooouuuunc------"
+
+	for i := 0; i < len(to); i++ {
+		fromC := from[i : i+1]
+		toC := to[i : i+1]
+		str = strings.ReplaceAll(str, fromC, toC)
+	}
+
+	str = regexp.MustCompile("[^a-z0-9 -]").ReplaceAllString(str, "")
+	str = regexp.MustCompile("\\s+").ReplaceAllString(str, "-")
+	str = regexp.MustCompile("-+").ReplaceAllString(str, "-")
+
+	return str
+}
+
+func (BlogModel) fromResume(br BlogResume) BlogModel {
+	comments := new(BlogComment).fromConcatIds(br.Comments)
+
+	result := BlogModel{}
+
+	result.Id = br.Id
+	result.Title = br.Title
+	result.Author = br.Author
+	result.Abstract = br.Abstract
+	result.CreatedAt = br.Created_at
+	result.UpdatedAt = br.Updated_at
+	result.OnHomeScreen = br.On_home_screen
+	result.Likes = br.Likes
+	result.Comments = comments
+	result.CommentCount = len(comments)
+	result.CommentsRating = br.Comments_rating
+
+	return result
+}
+
+func (b BlogModel) getCommentRating() {
+	commentsAmount := len(b.Comments)
+
+	var total int = 0
+	for j := range b.Comments {
+		total = total + b.Comments[j].Rating
+		if b.Comments[j].ResponseTo > 0 {
+			commentsAmount--
+		}
+	}
+
+	if total == 0 && commentsAmount == 0 {
+		b.CommentsRating = 0
+	} else {
+		b.CommentsRating = float32(total) / float32(commentsAmount)
+	}
+}
+
+func (b BlogModel) getImageUrl() string {
+	return fmt.Sprintf(constants.UrlBlogImage, strconv.Itoa(b.Id), b.UpdatedAt.Format(time.RFC3339))
 }
 
 func (b BlogModel) validate() string {
@@ -64,6 +133,18 @@ type BlogComment struct {
 
 func (BlogComment) TableName() string {
 	return "blog_comments"
+}
+
+func (BlogComment) fromConcatIds(concatIds string) []BlogComment {
+	if concatIds == "" {
+		return []BlogComment{}
+	}
+	imageIds := utils.FromStringIdsToIntArray(concatIds, "|")
+	images := []BlogComment{}
+	for i3 := range imageIds {
+		images = append(images, BlogComment{Id: imageIds[i3]})
+	}
+	return images
 }
 
 // json-ld
@@ -155,6 +236,7 @@ type BlogJSONLD struct {
 	CommentsRating float32         `json:"comments_rating"`
 	Likes          int             `json:"likes"`
 	OnHomeScreen   time.Time       `json:"onHomeScreen,omitempty"`
+	Url            string          `json:"url"`
 }
 
 func (blogJsonLD *BlogJSONLD) Init(b BlogModel, isInList bool) {
@@ -164,7 +246,7 @@ func (blogJsonLD *BlogJSONLD) Init(b BlogModel, isInList bool) {
 	blogJsonLD.Type = "article"
 	blogJsonLD.Identifier = strconv.Itoa(b.Id)
 	blogJsonLD.Headline = b.Title
-	blogJsonLD.Image = fmt.Sprintf(constants.UrlBlogImage, strconv.Itoa(b.Id), b.UpdatedAt.Format(time.RFC3339))
+	blogJsonLD.Image = b.getImageUrl()
 	blogJsonLD.Abstract = b.Abstract
 	blogJsonLD.ArticleBody = b.Body
 	blogJsonLD.Likes = b.Likes
@@ -172,6 +254,7 @@ func (blogJsonLD *BlogJSONLD) Init(b BlogModel, isInList bool) {
 	blogJsonLD.DateModified = b.UpdatedAt.Format(time.RFC3339)
 	blogJsonLD.CommentCount = b.CommentCount
 	blogJsonLD.CommentsRating = b.CommentsRating
+	blogJsonLD.Url = b.getUrl()
 	blogJsonLD.Author = Author{
 		Type: "Person",
 		Name: b.Author,
@@ -195,4 +278,17 @@ type ReviewRating struct {
 	BestRating  uint8  `json:"bestRating"`
 	RatingValue uint8  `json:"ratingValue"`
 	WorstRating uint8  `json:"worstRating"`
+}
+
+type BlogResume struct {
+	Id              int
+	Title           string
+	Author          string
+	Abstract        string
+	Created_at      time.Time
+	Updated_at      time.Time
+	On_home_screen  time.Time
+	Likes           int
+	Comments        string
+	Comments_rating float32
 }

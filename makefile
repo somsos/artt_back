@@ -50,7 +50,7 @@ back_start:
 		-w /dist \
 		-p $(PORT):$(PORT) \
 		--network artt_net \
-		alpine:3.16 \
+		alpine_3-16_curl:1 \
 		./$(exe_name)
 	
 

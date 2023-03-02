@@ -8,6 +8,7 @@ import (
 
 var dbHelper *helpers.DBHelper = nil
 var constants helpers.Constants
+var utils = helpers.Utils{}
 
 func LinkDependencies(db *helpers.DBHelper, consts helpers.Constants) {
 	dbHelper = db

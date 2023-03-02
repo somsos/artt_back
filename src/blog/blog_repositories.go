@@ -7,6 +7,8 @@ import (
 
 type IBlogRepository interface {
 	findAll(filter string) *[]BlogModel
+	findAllForClientList(homeScreen bool) *[]BlogModel
+
 	save(newBlog *BlogModel) *BlogModel
 	update(oldInfo, newInfo *BlogModel) *BlogModel
 	findById(id int) *BlogModel
@@ -39,28 +41,31 @@ func (br BlogRepository) findAll(filter string) *[]BlogModel {
 
 	for i := range all {
 		comments := br.findAllCommentsOfBlog(all[i].Id)
-
-		commentsAmount := len(comments)
-		all[i].CommentCount = commentsAmount
-
-		//get average rating
-		var total int = 0
-		for j := range comments {
-			total = total + comments[j].Rating
-			if comments[j].ResponseTo > 0 {
-				commentsAmount--
-			}
-		}
-
-		if total == 0 && commentsAmount == 0 {
-			all[i].CommentsRating = 0
-		} else {
-			all[i].CommentsRating = float32(total) / float32(commentsAmount)
-		}
-
+		all[i].CommentCount = len(comments)
+		all[i].getCommentRating()
 	}
 
 	return &all
+}
+
+func (pr BlogRepository) findAllForClientList(homeScreen bool) *[]BlogModel {
+
+	allBlogsResume := []BlogResume{}
+	q := `select id, title, author, abstract, created_at, updated_at, on_home_screen, likes, comments, comments_rating from blogs_resume`
+	if homeScreen {
+		q += " where on_home_screen is not null"
+	}
+	dbHelper.DB.Raw(q).Scan(&allBlogsResume)
+
+	//casting
+	allBlogs := []BlogModel{}
+
+	for i := range allBlogsResume {
+		newProduct := new(BlogModel).fromResume(allBlogsResume[i])
+		allBlogs = append(allBlogs, newProduct)
+	}
+
+	return &allBlogs
 }
 
 func (BlogRepository) save(newBlog *BlogModel) *BlogModel {
@@ -90,8 +95,21 @@ func (BlogRepository) update(oldInfo, newInfo *BlogModel) *BlogModel {
 	return oldInfo
 }
 
-func (BlogRepository) delete(toDel *BlogModel) *BlogModel {
-	dbHelper.DB.Delete(toDel, toDel.Id)
+func (br BlogRepository) delete(toDel *BlogModel) *BlogModel {
+	tx := dbHelper.DB.Delete(toDel, toDel.Id)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleteting blog"})
+	}
+
+	//mark as deleted comments of blog
+	commentsBlog := br.findAllCommentsOfBlog(toDel.Id)
+	if len(commentsBlog) > 0 {
+		tx := dbHelper.DB.Delete(commentsBlog)
+		if tx.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleteting comments blog"})
+		}
+	}
+
 	return toDel
 }
 
@@ -157,7 +175,7 @@ func (ps BlogRepository) removeLike(idBlog int, idUser int) int {
 	return len(allLikes)
 }
 
-//comments
+// comments
 func (BlogRepository) findAllCommentsOfBlog(idBlog int) (allComments []BlogComment) {
 	dbHelper.DB.Where("id_blog = ?", idBlog).Find(&allComments)
 	return allComments

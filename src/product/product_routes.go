@@ -10,10 +10,11 @@ var productApi IProductApiHadler = ProductApiHadler{}
 var productSsrhandler IProductSsrHadler = ProductSsrHadler{}
 var dbHelper *helpers.DBHelper = nil
 var constants helpers.Constants
+var utils = helpers.Utils{}
 
-func LinkDependencies(db *helpers.DBHelper, consts helpers.Constants) {
+func LinkDependencies(db *helpers.DBHelper, c helpers.Constants) {
 	dbHelper = db
-	constants = consts
+	constants = c
 }
 
 func AddApiRoutes(r *gin.Engine, prefix string) {
@@ -40,8 +41,8 @@ func AddApiRoutes(r *gin.Engine, prefix string) {
 }
 
 func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
-	r.GET("/products", productSsrhandler.findAll)
-	r.GET("/products/:name", productSsrhandler.findDetails)
+	r.GET("/productos", productSsrhandler.findAll)
+	r.GET("/productos/:name", productSsrhandler.findDetails)
 
 	templatesProducts := []helpers.TemplateModel{
 		{

@@ -15,6 +15,7 @@ type UserModel struct {
 	Zip            string      `json:"zip"`
 	State          string      `json:"state"`
 	City           string      `json:"city"`
+	Suburb         string      `json:"suburb"`
 	Street         string      `json:"street"`
 	StreetNum      string      `json:"streetNum"`
 }
@@ -23,7 +24,7 @@ func (UserModel) TableName() string {
 	return "users"
 }
 
-func (u UserModel) CanConfirmOrder() bool {
+func (u UserModel) CanClientConfirmOrder() bool {
 	var can = false
 
 	if u.FullName != "" && u.Phone != "" {

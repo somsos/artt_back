@@ -3,17 +3,14 @@ package helpers
 import (
 	"bufio"
 	"encoding/base64"
-	"fmt"
 	"io/ioutil"
-	"log"
 	"mime/multipart"
-	"net/http"
 	"strconv"
 	"strings"
-	"users_api/src/crypto"
 	"users_api/src/errorss"
 
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
 )
 
 type ApiHelper struct {
@@ -45,7 +42,7 @@ func (ApiHelper) HandleApiError(c *gin.Context) {
 		if errResp, ok := err.(errorss.ErrorResponseModel); ok {
 			c.JSON(errResp.HttpStatus, err)
 		} else {
-			fmt.Print(err)
+			logrus.Error(err)
 			c.JSON(500, errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error, intente mas tarde"})
 		}
 
@@ -56,37 +53,42 @@ func (ApiHelper) HandleSSRError(c *gin.Context) {
 	if err := recover(); err != nil {
 
 		if errResp, ok := err.(errorss.ErrorResponseModel); ok {
+			logrus.Error("Error" + errResp.Cause)
+			data := gin.H{"MSG": errResp.Cause}
 			if errResp.HttpStatus == 404 {
-				c.HTML(404, "not-found", gin.H{"MSG": errResp.Cause})
+				c.HTML(404, "not-found", data)
+			} else if errResp.HttpStatus == 400 {
+				c.HTML(404, "user-error", data)
+			} else {
+				c.HTML(500, "fatal-error", data)
 			}
-			c.HTML(404, "user-error", nil)
 		} else {
-			fmt.Print(err)
-			c.HTML(500, "fatal-error", nil)
+			logrus.Error("Error", err)
+			c.HTML(500, "fatal-error", gin.H{"MSG": "Error inesperado"})
 		}
-
+		c.Abort()
 	}
 }
 
-func (ApiHelper) GetRequiredToken(c *gin.Context) *crypto.TokenModel {
+func (ApiHelper) GetRequiredToken(c *gin.Context) *TokenModel {
 	headerToken := c.Request.Header["Token"]
 	if len(headerToken) == 0 {
 		panic(errorss.ErrorResponseModel{HttpStatus: 401, Cause: "Token header required"})
 	}
 	plainToken := headerToken[0]
-	token := crypto.ParseRequiredToken(plainToken)
+	token := ParseRequiredToken(plainToken)
 
 	return token
 }
 
-func (ApiHelper) GetOptionalToken(c *gin.Context) *crypto.TokenModel {
+func (ApiHelper) GetOptionalToken(c *gin.Context) *TokenModel {
 	headerToken := c.Request.Header["Token"]
-	defaulToken := &crypto.TokenModel{IdUser: 1}
+	defaulToken := &TokenModel{IdUser: 1}
 	if len(headerToken) == 0 {
 		return defaulToken
 	}
 	plainToken := headerToken[0]
-	token := crypto.ParseOptionalToken(plainToken)
+	token := ParseOptionalToken(plainToken)
 	if token == nil {
 		return defaulToken
 	}
@@ -125,22 +127,5 @@ func (ApiHelper) ShowImageInBase64(c *gin.Context, imageBase64 string) {
 	_, err2 := c.Writer.Write(imagebytes)
 	if err2 != nil {
 		panic("Displaying image error")
-	}
-}
-
-func RedirectToWWW(l *log.Logger, constants Constants) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		parts := strings.Split(c.Request.Host, ".")
-		if parts[0] != "www" {
-			l.Println("Redirect no-www to www")
-			// don't forgget that constants.Url already have the www
-			redirectTo := "https://" + constants.Url + ":" + constants.Port + c.Request.URL.Path
-			toRender := "<!DOCTYPE html><html><script> location.href = '" + redirectTo + "'; </script><body>Redirect...</body></html>"
-			data := []byte(toRender)
-			c.Data(http.StatusPermanentRedirect, "text/html", data)
-			c.Abort()
-		}
-
-		//
 	}
 }

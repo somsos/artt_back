@@ -13,12 +13,6 @@ type OrderHandlerApi struct {
 func (OrderHandlerApi) save(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
-	/*
-		token := apiHelper.GetRequiredToken(c)
-		if !usrServ.CheckRol([]string{"blogs", "admin"}, token) {
-			panic(errorss.UnAuthUser)
-		}
-	*/
 	newOrder := getOrderFromRequest(c)
 
 	token := apiHelper.GetOptionalToken(c)
@@ -29,8 +23,8 @@ func (OrderHandlerApi) save(c *gin.Context) {
 	}
 
 	newOrder.Id = 0
-	for i := range newOrder.Products {
-		newOrder.Products[i].IdOrder = 0
+	for i := range newOrder.Lines {
+		newOrder.Lines[i].IdOrder = 0
 	}
 
 	savedOrder := orderServ.save(newOrder)
@@ -60,19 +54,19 @@ func (OrderHandlerApi) deleteById(c *gin.Context) {
 	showOrder(c, orderDeleted)
 }
 
-func (OrderHandlerApi) confirm(c *gin.Context) {
+func (OrderHandlerApi) confirmByClient(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	id := apiHelper.GetIntParam(c, "id")
 
 	token := apiHelper.GetRequiredToken(c)
 
-	confirmed := orderServ.confirm(id, token.IdUser)
+	confirmedByClient := orderServ.confirmByClient(id, token.IdUser)
 
-	showOrder(c, confirmed)
+	showOrder(c, confirmedByClient)
 }
 
-func (OrderHandlerApi) accept(c *gin.Context) {
+func (OrderHandlerApi) confirmByStaff(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	id := apiHelper.GetIntParam(c, "id")
@@ -82,9 +76,9 @@ func (OrderHandlerApi) accept(c *gin.Context) {
 		panic(errorss.UnAuthUser)
 	}
 
-	accepted := orderServ.accept(id, token.IdUser)
+	confirmedByStaff := orderServ.confirmByStaff(id, token.IdUser)
 
-	showOrder(c, accepted)
+	showOrder(c, confirmedByStaff)
 }
 
 func (OrderHandlerApi) findAll(c *gin.Context) {
@@ -104,7 +98,7 @@ func (OrderHandlerApi) findByUserLogged(c *gin.Context) {
 	token := apiHelper.GetRequiredToken(c)
 	idUser := token.IdUser
 
-	orderFinded := orderServ.findByUserId(idUser)
+	orderFinded := orderServ.findByUserId(idUser, false)
 	showOrders(c, orderFinded)
 }
 
@@ -112,6 +106,46 @@ func (OrderHandlerApi) getPaymentInfo(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 	apiHelper.GetRequiredToken(c)
 	c.JSON(200, constants.PaymentInfo)
+}
+
+func (OrderHandlerApi) findByUserLoggedResume(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+	token := apiHelper.GetRequiredToken(c)
+	idUser := token.IdUser
+
+	orderFinded := orderServ.findByUserId(idUser, true)
+	showOrders(c, orderFinded)
+}
+
+func (OrderHandlerApi) checkSoldOutProductIds(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	soldOutProducts := orderServ.checkSoldOutProductIds(idOrder)
+
+	c.JSON(http.StatusOK, soldOutProducts)
+}
+
+func (OrderHandlerApi) calcShipCost(c *gin.Context) {
+	//input
+	defer apiHelper.HandleApiError(c)
+
+	token := apiHelper.GetRequiredToken(c)
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	total := orderServ.getEstafetaCostAprox(token.IdUser, idOrder)
+
+	//response
+	type shippingCostResponse struct {
+		ShippingCostAprox uint `json:"shippingCostAprox"`
+	}
+
+	resp := shippingCostResponse{}
+	resp.ShippingCostAprox = total
+
+	c.JSON(http.StatusOK, resp)
+
 }
 
 //==========

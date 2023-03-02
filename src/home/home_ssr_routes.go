@@ -14,7 +14,7 @@ type HomeSSRHandler struct{}
 func (HomeSSRHandler) home(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
-	allProducts := productServ.FindOnHomeScreen()
+	allProducts := productServ.FindAllProductResume(true)
 	allProductsJSONLD := product.ProductModelToArrayJSONLD(*allProducts)
 
 	var allBlogs = blogS.FindOnHomeScreen()

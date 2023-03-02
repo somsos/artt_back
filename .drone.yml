@@ -38,4 +38,7 @@ steps:
       - echo "DB_PASS=$D_DB_PASS" >> $ENV_FILE
       - echo "SMTP_PASSWORD=$D_SMTP_PASS" >> $ENV_FILE
       - echo "FRONT_VERSION=${DRONE_COMMIT_SHA}" >> $ENV_FILE
+      - echo "JWT_SECRET=${D_JWT_SECRET}" >> $ENV_FILE
       - make back_start
+      - sleep 5
+      - ex -snc '$-4,$d|x' $ENV_FILE

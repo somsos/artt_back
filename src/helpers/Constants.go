@@ -4,9 +4,33 @@ import (
 	"log"
 	"os"
 	"strconv"
+	"time"
 
+	"github.com/gin-contrib/cors"
 	"github.com/joho/godotenv"
 )
+
+var CommonTemplates = []TemplateModel{
+	{
+		Name:       "not-found",
+		PagePath:   "templates/common/not-found.gohtml",
+		LayoutPath: LAYOUT_A,
+	},
+	{
+		Name:       "fatal-error",
+		PagePath:   "templates/common/fatal-error.gohtml",
+		LayoutPath: LAYOUT_A,
+	},
+}
+
+var CorsConf = cors.New(cors.Config{
+	AllowOrigins:  []string{"*"},
+	AllowMethods:  []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+	AllowHeaders:  []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin, X-Requested-With"},
+	ExposeHeaders: []string{"Content-Type, Content-Length, Accept-Encoding, Token, accept, origin"},
+
+	MaxAge: 12 * time.Hour,
+})
 
 type Constants struct {
 	AdminUserId         uint
@@ -24,6 +48,7 @@ type Constants struct {
 	FrontVersion        string
 	StaticFolder        string
 	WebComponentsFolder string
+	JwtSecret           string
 	SMTP                SMTPCredentials
 	PaymentInfo         PaymentInfomation
 	SslInfo             SslInformation
@@ -142,11 +167,17 @@ func (c *Constants) loadRoutesInfoInfo() {
 	c.Domain = os.Getenv("DOMAIN")
 	c.Port = os.Getenv("PORT")
 	c.Protocol = os.Getenv("PROTOCOL")
+	token_secret = os.Getenv("JWT_SECRET")
 
 	c.ApiPrefix = "/api"
-	c.BackUrl = c.Protocol + "://" + c.Url + ":" + c.Port
-	c.UrlBlogImage = c.ApiPrefix + "/blogs/%v/image?updatedAt=%v"
-	c.UrlProductImage = c.ApiPrefix + "/products/image/%v?updatedAt=%v"
+	tempPort := ""
+	if c.Port != "443" {
+		tempPort = ":" + c.Port
+	}
+	c.BackUrl = c.Protocol + "://" + c.Url + tempPort
+
+	c.UrlBlogImage = c.BackUrl + c.ApiPrefix + "/blogs/%v/image?updatedAt=%v"
+	c.UrlProductImage = c.BackUrl + c.ApiPrefix + "/products/image/%v?updatedAt=%v"
 }
 
 func (c *Constants) loadSSLInfo() {

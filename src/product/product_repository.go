@@ -1,12 +1,9 @@
 package product
 
 import (
-	"errors"
-	"fmt"
 	"time"
 	"users_api/src/errorss"
 
-	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
@@ -30,34 +27,31 @@ func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 
 		//add count and raiting comments
 		comments := pr.findAllCommentsOfProduct(allProducts[i].ID)
-		rating, count := pr.getCommentRatingAndCount(allProducts[i], comments)
+		rating := allProducts[i].getCommentRating()
 		allProducts[i].CommentsRating = rating
-		allProducts[i].CommentCount = count
+		allProducts[i].CommentCount = len(comments)
 
 	}
 
 	return &allProducts
 }
 
-func (pr ProductRepository) getCommentRatingAndCount(product ProductModel, comments []Comment) (rating float32, count int) {
-	count = len(comments)
+func (pr ProductRepository) findAllProductResume(homeScreen bool) *[]ProductModel {
 
-	//get average rating
-	var total int = 0
-	for j := range comments {
-		total = total + comments[j].Stars
-		if comments[j].ResponseTo > 0 {
-			count--
-		}
+	allProductsResume := []ProductResume{}
+	q := "select id, name, description, price, comments, images, likes, availability, comments_rating from products_resume"
+	if homeScreen {
+		q += " where on_home_screen is not null"
+	}
+	dbHelper.DB.Raw(q).Scan(&allProductsResume)
+
+	allProducts := []ProductModel{}
+	for i := range allProductsResume {
+		newProduct := new(ProductModel).fromProductResume(allProductsResume[i])
+		allProducts = append(allProducts, newProduct)
 	}
 
-	if total == 0 && count == 0 {
-		rating = 0
-	} else {
-		rating = float32(total) / float32(count)
-	}
-
-	return rating, count
+	return &allProducts
 }
 
 func (pr ProductRepository) cleanRepitedOnHomeScreen(allProducts *[]ProductModel) {
@@ -91,7 +85,15 @@ func (pr ProductRepository) save(toSave *ProductModel) *ProductModel {
 	return toSave
 }
 
-func (pr ProductRepository) findById(id int) (finded *ProductModel) {
+func (pr ProductRepository) FindByIds(ids []int) (products []ProductModel) {
+	tx1 := dbHelper.DB.Unscoped().Find(&products, ids)
+	if tx1.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding products by Ids: " + tx1.Error.Error()})
+	}
+	return products
+}
+
+func (pr ProductRepository) FindById(id int) (finded *ProductModel) {
 	finded = &ProductModel{}
 	dbHelper.DB.Find(finded, id)
 	if finded.ID <= 0 {
@@ -105,15 +107,37 @@ func (pr ProductRepository) findById(id int) (finded *ProductModel) {
 
 	finded.Comments = pr.findAllCommentsOfProduct(finded.ID)
 
-	rating, count := pr.getCommentRatingAndCount(*finded, finded.Comments)
+	rating := finded.getCommentRating()
 	finded.CommentsRating = rating
-	finded.CommentCount = count
+	finded.CommentCount = len(finded.Comments)
 
 	return finded
 }
 
-func (ProductRepository) delete(toDelete *ProductModel) *ProductModel {
-	dbHelper.DB.Delete(toDelete)
+func (pr ProductRepository) delete(toDelete *ProductModel) *ProductModel {
+	tx := dbHelper.DB.Delete(toDelete)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleteing product"})
+	}
+
+	//delete comments of the product
+	comments2 := pr.findAllCommentsOfProduct(toDelete.ID)
+	if len(comments2) > 0 {
+		tx2 := dbHelper.DB.Delete(comments2)
+		if tx2.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleteing comments product"})
+		}
+	}
+
+	//mark as deleted product images
+	pr.findProductImages(toDelete)
+	if len(toDelete.Images) > 0 {
+		tx3 := dbHelper.DB.Delete(toDelete.Images)
+		if tx3.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting product images"})
+		}
+	}
+
 	return toDelete
 }
 
@@ -124,48 +148,11 @@ func (pr ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel
 	return newInfo
 }
 
-func (pr ProductRepository) ReduceAvailabilityOrder(productIdAndAmount map[int]int) []ProductModel {
-	var products = []ProductModel{}
-
-	idProducts := make([]int, 0, len(productIdAndAmount))
-	for k := range productIdAndAmount {
-		idProducts = append(idProducts, k)
-	}
-	tx1 := dbHelper.DB.Find(&products, idProducts)
+func (pr ProductRepository) UpdateAvailability(product ProductModel) {
+	tx1 := dbHelper.DB.Model(&product).Update("availability", product.Availability)
 	if tx1.Error != nil {
-		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Error finding products of order: " + tx1.Error.Error()})
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating availability"})
 	}
-
-	productIdSoldOut := 0
-	err := dbHelper.DB.Transaction(func(transaction *gorm.DB) error {
-		for i := range products {
-			amount := uint(productIdAndAmount[products[i].ID])
-			if products[i].Availability >= amount {
-				newAvailability := products[i].Availability - amount
-				tx3 := transaction.Model(&products[i]).
-					Update("availability", newAvailability)
-				if tx3.Error != nil {
-					return tx3.Error
-				}
-				products[i].Availability = newAvailability
-			} else {
-				productIdSoldOut = products[i].ID
-				return errors.New("exceeded")
-			}
-		}
-		// return nil will commit the whole transaction
-		return nil
-	})
-
-	if err != nil {
-		if err.Error() == "exceeded" {
-			msg := fmt.Sprintf("%v product soldout", productIdSoldOut)
-			panic(errorss.ErrorResponseModel{HttpStatus: 412, Cause: msg})
-		}
-		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error reducing products of order: " + err.Error()})
-	}
-
-	return products
 }
 
 //=========images
@@ -285,10 +272,18 @@ func (ProductRepository) deleteResponsesOfComment(idComment int) {
 	responsesOfComment := []Comment{}
 	tx := dbHelper.DB.Where("response_to = ?", idComment).Find(&responsesOfComment)
 	if tx.Error != nil {
+		if tx.Error.Error() == "record not found" {
+			return
+		}
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding responses of product comment"})
 	}
 
-	tx2 := dbHelper.DB.Delete(&responsesOfComment)
+	var idsToDel []int
+	for i := range responsesOfComment {
+		idsToDel = append(idsToDel, responsesOfComment[i].Id)
+	}
+
+	tx2 := dbHelper.DB.Delete(&responsesOfComment, idsToDel)
 	if tx2.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting responses of product comment"})
 	}

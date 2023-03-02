@@ -2,8 +2,8 @@ package users
 
 import (
 	"fmt"
-	"users_api/src/crypto"
 	"users_api/src/errorss"
+	"users_api/src/helpers"
 )
 
 type IUserService interface {
@@ -21,7 +21,7 @@ type IUserService interface {
 
 	login(toLoggin *UserModel) (token string, user *UserModel)
 
-	CheckRol(rolToSearch []string, token *crypto.TokenModel) bool
+	CheckRol(rolToSearch []string, token *helpers.TokenModel) bool
 }
 
 type UserService struct {
@@ -42,7 +42,7 @@ func (UserService) save(newUser UserModel) *UserModel {
 	//Logger.LogF(true, "Activation code:", plain)
 	//newUser.ActivationHash = hash
 
-	passHash := crypto.GetHash(newUser.Password)
+	passHash := helpers.GetHash(newUser.Password)
 	newUser.Password = passHash
 
 	return userRepo.saveUser(&newUser)
@@ -86,7 +86,7 @@ func (uServ UserService) activate(id uint, code string) *errorss.ErrorResponseMo
 		return &errorss.ErrorResponseModel{HttpStatus: 400, Cause: "User already activated"}
 	}
 
-	isMatch := crypto.PasswordMatches(userFinded.ActivationHash, code)
+	isMatch := helpers.PasswordMatches(userFinded.ActivationHash, code)
 	if isMatch {
 		userRepo.updateUser(userFinded, &UserModel{ActivationHash: "_"})
 		return nil
@@ -106,12 +106,12 @@ func (uServ UserService) login(toLoggin *UserModel) (token string, user *UserMod
 	//	 panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Email validation requied"})
 	// }
 
-	isMatch := crypto.PasswordMatches(userFinded.Password, toLoggin.Password)
+	isMatch := helpers.PasswordMatches(userFinded.Password, toLoggin.Password)
 	if !isMatch {
 		panic(badCredentials)
 	}
 
-	token = crypto.GenerateToken(fmt.Sprint(userFinded.ID))
+	token = helpers.GenerateToken(fmt.Sprint(userFinded.ID))
 
 	return token, userFinded
 }
@@ -120,7 +120,7 @@ func (uServ UserService) isUserActiivated(u *UserModel) bool {
 	return u.ActivationHash == "_" || u.ActivationHash == ""
 }
 
-func (uServ UserService) CheckRol(rolToSearch []string, token *crypto.TokenModel) bool {
+func (uServ UserService) CheckRol(rolToSearch []string, token *helpers.TokenModel) bool {
 	if token.IdUser <= 0 {
 		return false
 	}

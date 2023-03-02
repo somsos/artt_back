@@ -43,6 +43,55 @@ func (ProductModel) TableName() string {
 	return "products"
 }
 
+func (ProductModel) FindOnArray(products []ProductModel, IdProduct int) ProductModel {
+	for i2 := range products {
+		if products[i2].ID == IdProduct {
+			return products[i2]
+		}
+	}
+	panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "product not found in array"})
+}
+
+func (ProductModel) fromProductResume(r ProductResume) ProductModel {
+	comments := new(Comment).fromConcatIds(r.Comments)
+	images := new(ProductImage).fromConcatIds(r.Images)
+
+	p := ProductModel{}
+	p.ID = r.Id
+	p.Name = r.Name
+	p.Description = r.Description
+	p.Price = r.Price
+	p.Availability = r.Availability
+	p.Comments = comments
+	p.CommentCount = len(comments)
+	p.Images = images
+	p.Likes = r.Likes
+	p.CommentsRating = r.Comments_rating
+
+	return p
+}
+
+func (p ProductModel) getCommentRating() (rating float32) {
+	count := len(p.Comments)
+
+	//get average rating
+	var total int = 0
+	for j := range p.Comments {
+		total = total + p.Comments[j].Stars
+		if p.Comments[j].ResponseTo > 0 {
+			count--
+		}
+	}
+
+	if total == 0 && count == 0 {
+		rating = 0
+	} else {
+		rating = float32(total) / float32(count)
+	}
+
+	return rating
+}
+
 type ProductImage struct {
 	ID        int            `json:"id_image" gorm:"primaryKey"`
 	FkProduct int            `json:"fk_product,omitempty"`
@@ -55,6 +104,18 @@ type ProductImage struct {
 
 func (ProductImage) TableName() string {
 	return "product_images"
+}
+
+func (ProductImage) fromConcatIds(concatIds string) []ProductImage {
+	if concatIds == "" {
+		return []ProductImage{}
+	}
+	imageIds := utils.FromStringIdsToIntArray(concatIds, "|")
+	images := []ProductImage{}
+	for i3 := range imageIds {
+		images = append(images, ProductImage{ID: imageIds[i3]})
+	}
+	return images
 }
 
 /* Like */
@@ -78,6 +139,18 @@ type Comment struct {
 	CreatedAt  time.Time      `json:"created_at"`
 	DeletedAt  gorm.DeletedAt `json:"-"`
 	ResponseTo int            `json:"responseTo" gorm:"default:null"`
+}
+
+func (Comment) fromConcatIds(concatIds string) []Comment {
+	if concatIds == "" {
+		return []Comment{}
+	}
+	commentsId := utils.FromStringIdsToIntArray(concatIds, "|")
+	comments := []Comment{}
+	for i2 := range commentsId {
+		comments = append(comments, Comment{Id: commentsId[i2]})
+	}
+	return comments
 }
 
 func (c *Comment) cleanAndValidateNewComment(isResponse bool) {
@@ -116,4 +189,16 @@ func (c *Comment) cleanAndValidateNewComment(isResponse bool) {
 
 func (Comment) TableName() string {
 	return "product_comments"
+}
+
+type ProductResume struct {
+	Id              int
+	Name            string
+	Description     string
+	Price           int
+	Comments        string
+	Images          string
+	Likes           int
+	Availability    uint
+	Comments_rating float32
 }

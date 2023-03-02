@@ -1,5 +1,5 @@
 {
-    "cSpell.language": "en,es-ES",
+    "cSpell.language": "en,es",
     "cSpell.enableFiletypes": [
         "!asciidoc",
         "!c",
@@ -9,7 +9,6 @@
         "!elixir",
         "!erlang",
         "!git-commit",
-        "!go",
         "!graphql",
         "!handlebars",
         "!haskell",

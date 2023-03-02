@@ -5,7 +5,7 @@ import (
 )
 
 type IBlogService interface {
-	findAll() *[]BlogModel
+	findAll(isApi bool) *[]BlogModel
 	FindOnHomeScreen() *[]BlogModel
 	findById(id int) *BlogModel
 	save(newBlog *BlogModel) *BlogModel
@@ -28,13 +28,19 @@ var blogRepo IBlogRepository = BlogRepository{}
 
 const _ANON_USER_ID = 1
 
-func (BlogService) findAll() *[]BlogModel {
-	all := blogRepo.findAll("")
+func (BlogService) findAll(isApi bool) *[]BlogModel {
+	var all *[]BlogModel
+	if isApi {
+		all = blogRepo.findAll("")
+	} else {
+		all = blogRepo.findAllForClientList(false)
+	}
+
 	return all
 }
 
 func (BlogService) FindOnHomeScreen() *[]BlogModel {
-	onHomeScreen := blogRepo.findAll("on_home_screen IS NOT NULL")
+	onHomeScreen := blogRepo.findAllForClientList(true)
 	return onHomeScreen
 }
 
@@ -51,7 +57,6 @@ func (BlogService) save(newBlog *BlogModel) *BlogModel {
 	if errMsg != "" {
 		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: errMsg})
 	}
-	newBlog.Author = "Temp"
 	blogSaved := blogRepo.save(newBlog)
 	return blogSaved
 }
