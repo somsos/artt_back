@@ -43,7 +43,7 @@ func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
 			Name:            p.Name,
 			Likes:           p.Likes,
 			Description:     p.Description,
-			Offer:           Offer{Type: "Offer", Price: strconv.Itoa(p.Price), PriceCurrency: "MXN"},
+			Offer:           Offer{Type: "Offer", Price: strconv.Itoa(p.PriceOnline), PriceCurrency: "MXN"},
 			AggregateRating: aggrRating,
 			Availability:    p.Availability,
 		})
@@ -80,7 +80,7 @@ func ProductModelToJSONLD(p *ProductModel, fromList bool) ProductJSONLD {
 		Description: p.Description,
 		Offer: Offer{
 			Type:          "Offer",
-			Price:         strconv.Itoa(p.Price),
+			Price:         strconv.Itoa(p.PriceOnline),
 			PriceCurrency: "MXN",
 			Url:           "/",
 			Availability:  "https://schema.org/PreOrder",

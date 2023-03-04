@@ -24,14 +24,20 @@ func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
 	homeSSRHandler := HomeSSRHandler{}
 
 	r.GET("/", homeSSRHandler.home)
+	r.GET("/informacion-general", homeSSRHandler.generalInfo)
 	r.GET("/postalCode/:cp", homeSSRHandler.getPostalCode)
 
-	templatesProducts := []helpers.TemplateModel{
+	templatesH := []helpers.TemplateModel{
 		{
 			Name:       "home",
 			PagePath:   "templates/home.gohtml",
 			LayoutPath: helpers.LAYOUT_A,
 		},
+		{
+			Name:       "general-info",
+			PagePath:   "templates/general-info.gohtml",
+			LayoutPath: helpers.LAYOUT_A,
+		},
 	}
-	*tModels = append(*tModels, templatesProducts...)
+	*tModels = append(*tModels, templatesH...)
 }

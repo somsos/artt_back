@@ -1,6 +1,7 @@
 package product
 
 import (
+	"math"
 	"time"
 	"users_api/src/errorss"
 
@@ -11,6 +12,7 @@ type ProductModel struct {
 	ID             int            `json:"id" gorm:"primaryKey"`
 	Name           string         `json:"name" gorm:"size:60"`
 	Price          int            `json:"price"`
+	PriceOnline    int            `json:"priceOnline"`
 	Description    string         `json:"description" gorm:"size:160"`
 	Likes          int            `json:"likes" gorm:"-:all"`
 	Images         []ProductImage `json:"images,omitempty" gorm:"foreignKey:ID"`
@@ -23,6 +25,11 @@ type ProductModel struct {
 	IsHidden       time.Time      `json:"isHidden,omitempty"`
 	IsHiddenAdmin  time.Time      `json:"isHiddenAdmin,omitempty"`
 	Availability   uint           `json:"availability"`
+	KgWeight       float32        `json:"kgWeight"`
+	CmWidth        int            `json:"cmWidth"`
+	CmHeight       int            `json:"cmHeight"`
+	CmDepth        int            `json:"cmDepth"`
+
 	/*
 		category
 			material
@@ -60,7 +67,7 @@ func (ProductModel) fromProductResume(r ProductResume) ProductModel {
 	p.ID = r.Id
 	p.Name = r.Name
 	p.Description = r.Description
-	p.Price = r.Price
+	p.PriceOnline = r.PriceOnline
 	p.Availability = r.Availability
 	p.Comments = comments
 	p.CommentCount = len(comments)
@@ -90,6 +97,22 @@ func (p ProductModel) getCommentRating() (rating float32) {
 	}
 
 	return rating
+}
+
+// WARNING: this func must be sync with calcOnlinePrice of browser in js
+func (p *ProductModel) calcOnlinePrice() {
+	//ganancias por venta 10%
+	forSoldQuota := float64(p.Price) * 0.1
+
+	//gastos de mantenimiento 10%
+	ITCosts := float64(p.Price) * 0.1
+
+	totalNoRound := forSoldQuota + ITCosts
+
+	totalRounded := int(math.Ceil(totalNoRound/5) * 5)
+
+	p.PriceOnline = p.Price + totalRounded
+
 }
 
 type ProductImage struct {
@@ -195,7 +218,7 @@ type ProductResume struct {
 	Id              int
 	Name            string
 	Description     string
-	Price           int
+	PriceOnline     int
 	Comments        string
 	Images          string
 	Likes           int
