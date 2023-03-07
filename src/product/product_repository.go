@@ -291,9 +291,11 @@ func (ProductRepository) deleteResponsesOfComment(idComment int) {
 		idsToDel = append(idsToDel, responsesOfComment[i].Id)
 	}
 
-	tx2 := dbHelper.DB.Delete(&responsesOfComment, idsToDel)
-	if tx2.Error != nil {
-		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting responses of product comment"})
+	if len(idsToDel) >= 1 {
+		tx2 := dbHelper.DB.Delete(&responsesOfComment, idsToDel)
+		if tx2.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting responses of product comment"})
+		}
 	}
 }
 

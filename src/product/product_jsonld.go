@@ -36,14 +36,18 @@ func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
 		aggrRating := getAggregateRating(&p)
 
 		productListA = append(productListA, ProductJSONLD{
-			Type:            "Product",
-			Identifier:      strconv.Itoa(p.ID),
-			Url:             "/nothing",
-			Images:          imagesURLs,
-			Name:            p.Name,
-			Likes:           p.Likes,
-			Description:     p.Description,
-			Offer:           Offer{Type: "Offer", Price: strconv.Itoa(p.PriceOnline), PriceCurrency: "MXN"},
+			Type:        "Product",
+			Identifier:  strconv.Itoa(p.ID),
+			Url:         "/nothing",
+			Images:      imagesURLs,
+			Name:        p.Name,
+			Likes:       p.Likes,
+			Description: p.Description,
+			Offer: Offer{
+				Type:          "Offer",
+				Price:         strconv.Itoa(p.PriceOnline),
+				PriceCurrency: "MXN",
+			},
 			AggregateRating: aggrRating,
 			Availability:    p.Availability,
 		})
