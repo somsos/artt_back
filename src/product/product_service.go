@@ -33,6 +33,7 @@ func (ProductService) findByManufacturer(idUser uint) *[]ProductModel {
 }
 
 func (ProductService) save(toSave *ProductModel) (saved *ProductModel) {
+	toSave.KgWeight = utils.ToFixed(toSave.KgWeight, 2)
 	saved = productDao.save(toSave)
 	return saved
 }
@@ -71,6 +72,8 @@ func (ProductService) deleteImageIdImage(idImage int) (finded *ProductImage) {
 }
 
 func (ps ProductService) update(newInfo *ProductModel, authUser *users.UserModel) (updated *ProductModel) {
+	newInfo.KgWeight = utils.ToFixed(newInfo.KgWeight, 2)
+
 	if newInfo.ID <= 0 {
 		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "id required and must be greater than 0"})
 	}

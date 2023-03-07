@@ -1,6 +1,7 @@
 package product
 
 import (
+	"fmt"
 	"math"
 	"time"
 	"users_api/src/errorss"
@@ -113,6 +114,12 @@ func (p *ProductModel) calcOnlinePrice() {
 
 	p.PriceOnline = p.Price + totalRounded
 
+}
+
+func (p *ProductModel) getUrl() string {
+	slugName := utils.ToSlug(p.Name)
+	url := fmt.Sprintf("%v/productos/%v-%v", constants.BackUrl, slugName, p.ID)
+	return url
 }
 
 type ProductImage struct {
