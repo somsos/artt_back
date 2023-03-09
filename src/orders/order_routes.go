@@ -44,6 +44,8 @@ func AddApiRoutes(r *gin.Engine, prefix string) {
 
 	r.PUT(prefix+"/orders/:id/confirmByStaff", orderHanderApi.confirmByStaff)
 
+	r.PUT(prefix+"/orders/:id/note", orderHanderApi.setNote)
+
 	r.GET(prefix+"/orders/:id/checkSoldOutProductIds", orderHanderApi.checkSoldOutProductIds)
 
 	r.GET(prefix+"/orders", orderHanderApi.findAll)

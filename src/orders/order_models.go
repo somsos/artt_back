@@ -20,6 +20,9 @@ type Order struct {
 	ConfirmedByStaff  time.Time      `json:"confirmedByStaff"`
 	Paid              uint           `json:"paid"`
 	ShippingCostAprox uint           `json:"shippingCostAprox"`
+	NoteClient        string         `json:"noteClient"`
+	NoteStaffToClient string         `json:"noteStaffToClient"`
+	NoteStaffPrivate  string         `json:"noteStaffPrivate"`
 }
 
 func (Order) TableName() string {

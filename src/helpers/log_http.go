@@ -59,7 +59,17 @@ func (rInfo *RequestInfo) getRequestInfoFromRequestContext(c *gin.Context) {
 				if ok {
 					rInfo.IdUser = user
 				} else {
-					logrus.Warn("Error Getting user token")
+					logrus.Warn("Second try getting user id in token")
+					jwtDataString = jwtDataString + "\"}"
+					json.Unmarshal([]byte(jwtDataString), &jwtData)
+					user2, ok2 := jwtData["jti"]
+					if ok2 {
+						rInfo.IdUser = user2
+					} else {
+						rInfo.IdUser = jwtDataString
+						logrus.Error("Error Getting user token")
+					}
+
 				}
 			}
 		}

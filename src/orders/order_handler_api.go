@@ -148,6 +148,22 @@ func (OrderHandlerApi) calcShipCost(c *gin.Context) {
 
 }
 
+func (OrderHandlerApi) setNote(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	newNoteOrder := getOrderFromRequest(c)
+	token := apiHelper.GetRequiredToken(c)
+
+	var orderUpdated *Order
+	if usrServ.CheckRol([]string{"admin"}, token) {
+		orderUpdated = orderServ.setNoteStaff(newNoteOrder)
+	} else {
+		orderUpdated = orderServ.setNoteClient(newNoteOrder, token.IdUser)
+	}
+
+	showOrder(c, orderUpdated)
+}
+
 //==========
 
 func getOrderFromRequest(c *gin.Context) (o *Order) {

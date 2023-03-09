@@ -517,6 +517,19 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/calcShipCost \
   | json_pp
 ```
 
+10, Save notes of order.
+
+- Token required, based on the role in the token, if is admin can save
+  any note* property, but if not is admin and the token.idUser and order.idUser
+  are the same (the order belong to him) can save only noteClient, otherwise
+  will return a 403 error.
+
+```r
+curl 'http://www.artesaniastlaxco_local.com:8000/api/orders/16/note' \
+  -X PUT \
+  -H 'token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NzgzOTc1NDgsImp0aSI6Ijc5In0.EX19PCyMHk8J5k4sqQ5VggaFZ2tg_ksYRQcWsUxCl0k' \
+  --data-raw '{"id":16,"noteStaffToClient":"XXXX","noteStaffPrivate":"XXXX","noteClient":"XXXX"}'
+```
 
 ### API Postal Codes
 

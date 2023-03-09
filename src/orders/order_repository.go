@@ -111,6 +111,7 @@ func (dbh OrderRepository) findByUserId(idUser uint) (orders *[]Order) {
 
 	for i := range *orders {
 		dbh.findOrderProducts(&(*orders)[i])
+		(*orders)[i].NoteStaffPrivate = ""
 	}
 
 	return orders

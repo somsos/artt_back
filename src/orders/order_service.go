@@ -175,6 +175,33 @@ func (OrderService) findByUserId(idUser uint, resume bool) *[]Order {
 	return ordersOfUser
 }
 
+func (orS OrderService) setNoteClient(newInfo *Order, IdUser uint) *Order {
+	orderFinded := orS.findById(newInfo.Id)
+	if uint(orderFinded.IdUser) != IdUser {
+		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "Error, la orden no te pertenece"})
+	}
+
+	orderClientNote := orderRepo.updateField(newInfo.Id, "note_client", newInfo.NoteClient)
+	return orderClientNote
+}
+
+func (orS OrderService) setNoteStaff(newInfo *Order) *Order {
+	orS.findById(newInfo.Id)
+
+	var orderStaffNote = &Order{}
+	if newInfo.NoteStaffToClient != "" {
+		temp1 := orderRepo.updateField(newInfo.Id, "note_staff_to_client", newInfo.NoteStaffToClient)
+		orderStaffNote.NoteStaffToClient = temp1.NoteStaffToClient
+	}
+
+	if newInfo.NoteStaffPrivate != "" {
+		temp2 := orderRepo.updateField(newInfo.Id, "note_staff_private", newInfo.NoteStaffPrivate)
+		orderStaffNote.NoteStaffPrivate = temp2.NoteStaffPrivate
+	}
+
+	return orderStaffNote
+}
+
 func (os OrderService) checkSoldOutProductIds(idOrder int) []int {
 	soldOuts := []int{}
 	order := os.findById(idOrder)
