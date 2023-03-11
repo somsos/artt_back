@@ -16,8 +16,8 @@ type Order struct {
 	CreatedAt         time.Time      `json:"created_at"`
 	UpdatedAt         time.Time      `json:"-"`
 	DeletedAt         gorm.DeletedAt `json:"-"`
-	ConfirmedByClient time.Time      `json:"confirmedByClient"`
-	ConfirmedByStaff  time.Time      `json:"confirmedByStaff"`
+	ConfirmedByClient time.Time      `json:"confirmedPaymentByClient"`
+	ConfirmedByStaff  time.Time      `json:"confirmedPaymentByStaff"`
 	Paid              uint           `json:"paid"`
 	ShippingCostAprox uint           `json:"shippingCostAprox"`
 	NoteClient        string         `json:"noteClient"`

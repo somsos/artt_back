@@ -88,7 +88,7 @@ func (os OrderService) updateProductsAvailability(order Order, reduce bool) {
 	}
 }
 
-func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
+func (os OrderService) confirmPaymentByStaff(idOrder int, idUser uint) *Order {
 	user := usrServ.FindById(idUser)
 
 	order := orderRepo.findById(idOrder)
@@ -110,7 +110,7 @@ func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 	return confirmed
 }
 
-func (os OrderService) confirmByClient(idOrder int, idUser uint) *Order {
+func (os OrderService) confirmPaymentByClient(idOrder int, idUser uint) *Order {
 
 	user := usrServ.FindById(idUser)
 	if !user.CanClientConfirmOrder() {
