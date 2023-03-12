@@ -2,6 +2,7 @@
 
 - [Tienda](#tienda)
   - [TODO](#todo)
+    - [Bug raro con las fechas nulas y GORM](#bug-raro-con-las-fechas-nulas-y-gorm)
   - [Useful commands](#useful-commands)
   - [SPA: Panel de administracion](#spa-panel-de-administracion)
   - [API](#api)
@@ -26,6 +27,24 @@
 
 1, Refactorizar para uso de commons mas adecuado
 2, Refactorizar para uso de constantes cumunes
+
+### Bug raro con las fechas nulas y GORM
+
+Cuando una fecha tiene valor y la siguiente es nula GORM al parecer
+sobre escribe la fecha nula con la ultima fecha con valor, se nota porque
+regresa registro de fechas con exactamente la misma fecha y con milisegundos
+lo cual es casi imposible que eso ocurra
+
+en src/product/product_repository.go
+  esta cleanRepitedOnHomeScreen(...
+
+**Solucion**: No usar fechas nulas en bd, en cambio usar el default como
+fecha uno, por ejemplo, abajo podemos ver la forma de declarar una
+columna con fecha uno, la cual se interpretara como vacio.
+
+```r
+add_column("table", "col", "timestamp", {"default": "0001-01-01 00:00:00"})
+```
 
 ## Useful commands
 
@@ -531,6 +550,42 @@ curl 'http://www.artesaniastlaxco_local.com:8000/api/orders/16/note' \
   --data-raw '{"id":16,"noteStaffToClient":"XXXX","noteStaffPrivate":"XXXX","noteClient":"XXXX"}'
 ```
 
+11, Set sentAt to mark the moment when it was sent the package of the order.
+
+- Token with admin role is required
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirmSentAt \
+  --request "PUT" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2Nzc1NTg3NTgsImp0aSI6IjEwMiJ9.Zb5WdQryUVZ2mxdttnahpLgKFCN2sQEV9xhJj_MF3Rw" \
+  | json_pp
+```
+
+12, Set sentAt to mark the moment when it was sent the package of the order.
+
+- Client's token required and the order.idUser must match with toket.iduser,
+  in other words the client that do the request must be the owner of the order
+  that is will be confirmed
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirmDeliverByClient \
+  --request "PUT" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2Nzc1NTg3NTgsImp0aSI6IjEwMiJ9.Zb5WdQryUVZ2mxdttnahpLgKFCN2sQEV9xhJj_MF3Rw" \
+  | json_pp
+```
+
+12, Set now to column orders.confirm_delivered_at_by_staff to indicate the
+staff check the link of the delivery and this it was already delivered
+
+- Token with admin role required
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/orders/1/confirmDeliveredAtByStaff \
+  --request "PUT" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2Nzc1NTg3NTgsImp0aSI6IjEwMiJ9.Zb5WdQryUVZ2mxdttnahpLgKFCN2sQEV9xhJj_MF3Rw" \
+  | json_pp
+```
+
 ### API Postal Codes
 
 CAUTION: This endpoint needs the file /artt/dep/postal_codes_db.txt, that
@@ -543,8 +598,6 @@ and then transformaed to a linux format with `iconv --from-code=ISO-8859-15 orig
 curl http://www.artesaniastlaxco_local.com:8000/postalCode/90250 --request "GET" \
   | json_pp
 ```
-
-
 
 ## SSR (Server side render)
 

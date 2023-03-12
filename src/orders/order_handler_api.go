@@ -164,6 +164,45 @@ func (OrderHandlerApi) setNote(c *gin.Context) {
 	showOrder(c, orderUpdated)
 }
 
+func (OrderHandlerApi) confirmSentAt(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	token := apiHelper.GetRequiredToken(c)
+	if !usrServ.CheckRol([]string{"admin"}, token) {
+		panic(errorss.UnAuthUser)
+	}
+
+	orderUpdated := orderServ.confirmSentAt(idOrder)
+
+	showOrder(c, orderUpdated)
+}
+
+func (OrderHandlerApi) confirmDeliveredAtByClient(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	_ = apiHelper.GetRequiredToken(c)
+
+	orderUpdated := orderServ.confirmDeliveredAtByClient(idOrder)
+
+	showOrder(c, orderUpdated)
+}
+
+func (OrderHandlerApi) confirmDeliveredAtByStaff(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	_ = apiHelper.GetRequiredToken(c)
+
+	orderUpdated := orderServ.confirmDeliveredAtByStaff(idOrder)
+
+	showOrder(c, orderUpdated)
+}
+
 //==========
 
 func getOrderFromRequest(c *gin.Context) (o *Order) {

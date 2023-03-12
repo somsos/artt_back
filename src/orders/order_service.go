@@ -202,6 +202,24 @@ func (orS OrderService) setNoteStaff(newInfo *Order) *Order {
 	return orderStaffNote
 }
 
+func (orS OrderService) confirmSentAt(idOrder int) *Order {
+	_ = orS.findById(idOrder)
+	updated := orderRepo.updateField(idOrder, "sent_at", time.Now())
+	return updated
+}
+
+func (orS OrderService) confirmDeliveredAtByClient(idOrder int) *Order {
+	_ = orS.findById(idOrder)
+	updated := orderRepo.updateField(idOrder, "confirm_delivered_at_by_client", time.Now())
+	return updated
+}
+
+func (orS OrderService) confirmDeliveredAtByStaff(idOrder int) *Order {
+	_ = orS.findById(idOrder)
+	updated := orderRepo.updateField(idOrder, "confirm_delivered_at_by_staff", time.Now())
+	return updated
+}
+
 func (os OrderService) checkSoldOutProductIds(idOrder int) []int {
 	soldOuts := []int{}
 	order := os.findById(idOrder)

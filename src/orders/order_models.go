@@ -10,19 +10,22 @@ import (
 )
 
 type Order struct {
-	Id                int            `json:"id"`
-	IdUser            int            `json:"idUser"`
-	Lines             []Lines        `json:"products" gorm:"-:all"`
-	CreatedAt         time.Time      `json:"created_at"`
-	UpdatedAt         time.Time      `json:"-"`
-	DeletedAt         gorm.DeletedAt `json:"-"`
-	ConfirmedByClient time.Time      `json:"confirmedPaymentByClient"`
-	ConfirmedByStaff  time.Time      `json:"confirmedPaymentByStaff"`
-	Paid              uint           `json:"paid"`
-	ShippingCostAprox uint           `json:"shippingCostAprox"`
-	NoteClient        string         `json:"noteClient"`
-	NoteStaffToClient string         `json:"noteStaffToClient"`
-	NoteStaffPrivate  string         `json:"noteStaffPrivate"`
+	Id                         int            `json:"id"`
+	IdUser                     int            `json:"idUser"`
+	Lines                      []Lines        `json:"products" gorm:"-:all"`
+	CreatedAt                  time.Time      `json:"created_at"`
+	UpdatedAt                  time.Time      `json:"-"`
+	DeletedAt                  gorm.DeletedAt `json:"-"`
+	ConfirmedByClient          time.Time      `json:"confirmedPaymentByClient"`
+	ConfirmedByStaff           time.Time      `json:"confirmedPaymentByStaff"`
+	Paid                       uint           `json:"paid"`
+	ShippingCostAprox          uint           `json:"shippingCostAprox"`
+	NoteClient                 string         `json:"noteClient"`
+	NoteStaffToClient          string         `json:"noteStaffToClient"`
+	NoteStaffPrivate           string         `json:"noteStaffPrivate"`
+	SentAt                     time.Time      `json:"sentAt"`
+	ConfirmDeliveredAtByClient time.Time      `json:"confirmDeliveredAtByClient"`
+	ConfirmDeliveredAtByStaff  time.Time      `json:"confirmDeliveredAtByStaff"`
 }
 
 func (Order) TableName() string {
