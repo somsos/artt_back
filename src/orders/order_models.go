@@ -26,6 +26,7 @@ type Order struct {
 	SentAt                     time.Time      `json:"sentAt"`
 	ConfirmDeliveredAtByClient time.Time      `json:"confirmDeliveredAtByClient"`
 	ConfirmDeliveredAtByStaff  time.Time      `json:"confirmDeliveredAtByStaff"`
+	ShippingLink               string         `json:"shippingLink"`
 }
 
 func (Order) TableName() string {

@@ -202,9 +202,15 @@ func (orS OrderService) setNoteStaff(newInfo *Order) *Order {
 	return orderStaffNote
 }
 
-func (orS OrderService) confirmSentAt(idOrder int) *Order {
-	_ = orS.findById(idOrder)
-	updated := orderRepo.updateField(idOrder, "sent_at", time.Now())
+func (orS OrderService) confirmSentAt(idOrder int, shippingLink string) *Order {
+	oldInfo := orS.findById(idOrder)
+
+	if oldInfo.SentAt.IsZero() {
+		orderRepo.updateField(idOrder, "sent_at", time.Now())
+	}
+
+	orderRepo.updateField(idOrder, "shipping_link", shippingLink)
+	updated := orS.findById(idOrder)
 	return updated
 }
 

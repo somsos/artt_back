@@ -168,13 +168,14 @@ func (OrderHandlerApi) confirmSentAt(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	idOrder := apiHelper.GetIntParam(c, "id")
+	newInfo := getOrderFromRequest(c)
 
 	token := apiHelper.GetRequiredToken(c)
 	if !usrServ.CheckRol([]string{"admin"}, token) {
 		panic(errorss.UnAuthUser)
 	}
 
-	orderUpdated := orderServ.confirmSentAt(idOrder)
+	orderUpdated := orderServ.confirmSentAt(idOrder, newInfo.ShippingLink)
 
 	showOrder(c, orderUpdated)
 }
