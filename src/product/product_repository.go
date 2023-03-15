@@ -39,7 +39,7 @@ func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 func (pr ProductRepository) findAllProductResume(homeScreen bool) *[]ProductModel {
 
 	allProductsResume := []ProductResume{}
-	q := "select id, name, description, price, comments, images, likes, availability, comments_rating from products_resume"
+	q := "select id, name, description, price_online, comments, images, likes, availability, comments_rating from products_resume"
 	if homeScreen {
 		q += " where on_home_screen is not null"
 	}
@@ -80,7 +80,11 @@ func (pr ProductRepository) save(toSave *ProductModel) *ProductModel {
 	if toSave.OnHomeScreen.Year() <= 1 {
 		omits = append(omits, "on_home_screen")
 	}
-	dbHelper.DB.Omit(clause.Associations).Omit(omits...).Create(toSave)
+	toSave.calcOnlinePrice()
+	tx := dbHelper.DB.Omit(clause.Associations).Omit(omits...).Create(toSave)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error al guardar producto"})
+	}
 	pr.avoidZeroDatesInDBInProduct(toSave)
 	return toSave
 }
@@ -142,7 +146,11 @@ func (pr ProductRepository) delete(toDelete *ProductModel) *ProductModel {
 }
 
 func (pr ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel {
-	dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Updates(&newInfo)
+	newInfo.calcOnlinePrice()
+	tx := dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Updates(&newInfo)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating product"})
+	}
 	newInfo.ID = oldInfo.ID
 	pr.avoidZeroDatesInDBInProduct(newInfo)
 	return newInfo
@@ -283,9 +291,11 @@ func (ProductRepository) deleteResponsesOfComment(idComment int) {
 		idsToDel = append(idsToDel, responsesOfComment[i].Id)
 	}
 
-	tx2 := dbHelper.DB.Delete(&responsesOfComment, idsToDel)
-	if tx2.Error != nil {
-		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting responses of product comment"})
+	if len(idsToDel) >= 1 {
+		tx2 := dbHelper.DB.Delete(&responsesOfComment, idsToDel)
+		if tx2.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting responses of product comment"})
+		}
 	}
 }
 

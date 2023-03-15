@@ -217,6 +217,10 @@ func (BlogRepository) deleteResponsesOfComment(idComment int) {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding responses of product comment"})
 	}
 
+	if len(responsesOfComment) <= 0 {
+		return
+	}
+
 	tx2 := dbHelper.DB.Delete(&responsesOfComment)
 	if tx2.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting responses of product comment"})

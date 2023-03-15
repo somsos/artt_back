@@ -34,7 +34,7 @@ func (ur UserRepository) saveUser(newUser *UserModel) *UserModel {
 }
 
 func (ur UserRepository) findAll() (allUsers *[]UserModel) {
-	dbHelper.DB.Preload(clause.Associations).Find(&allUsers)
+	dbHelper.DB.Preload(clause.Associations).Find(&allUsers).Order("id")
 	for i := range *allUsers {
 		(*allUsers)[i].Password = ""
 	}

@@ -86,6 +86,7 @@ func (shipping *Shipping) getEstafetaCostAprox() int {
 	logrus.Info("Sending request to Estafeta to get shipping cost aproximation " + shipping.ZipOrigin + "-" + shipping.ZipDestination)
 	cmd1, err1 := exec.Command("sh", "-c", requestCMD).Output()
 	if err1 != nil {
+		logrus.Error("Error calculating shipping cost aprox " + shipping.ZipOrigin + "-" + shipping.ZipDestination + ": " + requestCMD)
 		panic(errorss.ErrorResponseModel{HttpStatus: 502, Cause: "Error requesting total aprox from Estafeta: " + err1.Error()})
 	}
 	logrus.Info("End request to Estafeta " + shipping.ZipOrigin + "-" + shipping.ZipDestination)

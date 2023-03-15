@@ -88,7 +88,7 @@ func (os OrderService) updateProductsAvailability(order Order, reduce bool) {
 	}
 }
 
-func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
+func (os OrderService) confirmPaymentByStaff(idOrder int, idUser uint) *Order {
 	user := usrServ.FindById(idUser)
 
 	order := orderRepo.findById(idOrder)
@@ -110,7 +110,7 @@ func (os OrderService) confirmByStaff(idOrder int, idUser uint) *Order {
 	return confirmed
 }
 
-func (os OrderService) confirmByClient(idOrder int, idUser uint) *Order {
+func (os OrderService) confirmPaymentByClient(idOrder int, idUser uint) *Order {
 
 	user := usrServ.FindById(idUser)
 	if !user.CanClientConfirmOrder() {
@@ -173,6 +173,57 @@ func (OrderService) findByUserId(idUser uint, resume bool) *[]Order {
 	}
 
 	return ordersOfUser
+}
+
+func (orS OrderService) setNoteClient(newInfo *Order, IdUser uint) *Order {
+	orderFinded := orS.findById(newInfo.Id)
+	if uint(orderFinded.IdUser) != IdUser {
+		panic(errorss.ErrorResponseModel{HttpStatus: 403, Cause: "Error, la orden no te pertenece"})
+	}
+
+	orderClientNote := orderRepo.updateField(newInfo.Id, "note_client", newInfo.NoteClient)
+	return orderClientNote
+}
+
+func (orS OrderService) setNoteStaff(newInfo *Order) *Order {
+	orS.findById(newInfo.Id)
+
+	var orderStaffNote = &Order{}
+	if newInfo.NoteStaffToClient != "" {
+		temp1 := orderRepo.updateField(newInfo.Id, "note_staff_to_client", newInfo.NoteStaffToClient)
+		orderStaffNote.NoteStaffToClient = temp1.NoteStaffToClient
+	}
+
+	if newInfo.NoteStaffPrivate != "" {
+		temp2 := orderRepo.updateField(newInfo.Id, "note_staff_private", newInfo.NoteStaffPrivate)
+		orderStaffNote.NoteStaffPrivate = temp2.NoteStaffPrivate
+	}
+
+	return orderStaffNote
+}
+
+func (orS OrderService) confirmSentAt(idOrder int, shippingLink string) *Order {
+	oldInfo := orS.findById(idOrder)
+
+	if oldInfo.SentAt.IsZero() {
+		orderRepo.updateField(idOrder, "sent_at", time.Now())
+	}
+
+	orderRepo.updateField(idOrder, "shipping_link", shippingLink)
+	updated := orS.findById(idOrder)
+	return updated
+}
+
+func (orS OrderService) confirmDeliveredAtByClient(idOrder int) *Order {
+	_ = orS.findById(idOrder)
+	updated := orderRepo.updateField(idOrder, "confirm_delivered_at_by_client", time.Now())
+	return updated
+}
+
+func (orS OrderService) confirmDeliveredAtByStaff(idOrder int) *Order {
+	_ = orS.findById(idOrder)
+	updated := orderRepo.updateField(idOrder, "confirm_delivered_at_by_staff", time.Now())
+	return updated
 }
 
 func (os OrderService) checkSoldOutProductIds(idOrder int) []int {

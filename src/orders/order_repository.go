@@ -75,7 +75,7 @@ func (dbh OrderRepository) findOrderProducts(order *Order) {
 		var product product.ProductModel
 		dbHelper.DB.Unscoped().Find(&product, order.Lines[j].IdProduct)
 		order.Lines[j].Name = product.Name
-		order.Lines[j].Price = product.Price
+		order.Lines[j].PriceOnline = product.PriceOnline
 		order.Lines[j].Manufacturer = product.Manufacturer
 		order.Lines[j].DeletedAt = product.DeletedAt
 	}
@@ -111,6 +111,7 @@ func (dbh OrderRepository) findByUserId(idUser uint) (orders *[]Order) {
 
 	for i := range *orders {
 		dbh.findOrderProducts(&(*orders)[i])
+		(*orders)[i].NoteStaffPrivate = ""
 	}
 
 	return orders

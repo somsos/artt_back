@@ -19,6 +19,10 @@ type ProductJSONLD struct {
 	Offer           Offer           `json:"offers"`
 	AggregateRating AggregateRating `json:"aggregateRating"`
 	Availability    uint            `json:"availability"`
+	Weight          string          `json:"weight"`
+	Width           string          `json:"width"`
+	Height          string          `json:"height"`
+	Depth           string          `json:"depth"`
 }
 
 func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
@@ -35,21 +39,31 @@ func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
 
 		aggrRating := getAggregateRating(&p)
 
-		productListA = append(productListA, ProductJSONLD{
-			Type:            "Product",
-			Identifier:      strconv.Itoa(p.ID),
-			Url:             "/nothing",
-			Images:          imagesURLs,
-			Name:            p.Name,
-			Likes:           p.Likes,
-			Description:     p.Description,
-			Offer:           Offer{Type: "Offer", Price: strconv.Itoa(p.Price), PriceCurrency: "MXN"},
+		newProduct := ProductJSONLD{
+			Type:        "Product",
+			Identifier:  strconv.Itoa(p.ID),
+			Url:         p.getUrl(),
+			Images:      imagesURLs,
+			Name:        p.Name,
+			Likes:       p.Likes,
+			Description: p.Description,
+			Offer: Offer{
+				Type:          "Offer",
+				Price:         strconv.Itoa(p.PriceOnline),
+				PriceCurrency: "MXN",
+			},
 			AggregateRating: aggrRating,
 			Availability:    p.Availability,
-		})
+			Weight:          fmt.Sprintf("%f kg", p.KgWeight),
+			Width:           fmt.Sprintf("%d cm", p.CmWidth),
+			Height:          fmt.Sprintf("%d cm", p.CmHeight),
+			Depth:           fmt.Sprintf("%d cm", p.CmDepth),
+		}
+
+		productListA = append(productListA, newProduct)
 	}
 
-	return ProductsWrapperJSONLD{
+	productJSONLD := ProductsWrapperJSONLD{
 		Val: ProductsJSONLD{
 			Context:         "https://schema.org",
 			Type:            "ItemList",
@@ -57,6 +71,8 @@ func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
 			ItemListElement: productListA,
 		},
 	}
+
+	return productJSONLD
 
 }
 
@@ -70,23 +86,29 @@ func ProductModelToJSONLD(p *ProductModel, fromList bool) ProductJSONLD {
 
 	aggrRating := getAggregateRating(p)
 
+	url := p.getUrl()
+
 	jsonLD := ProductJSONLD{
 		Type:        "Product",
 		Identifier:  strconv.Itoa(p.ID),
-		Url:         "/",
+		Url:         url,
 		Images:      imgUrls,
 		Name:        p.Name,
 		Likes:       p.Likes,
 		Description: p.Description,
 		Offer: Offer{
 			Type:          "Offer",
-			Price:         strconv.Itoa(p.Price),
+			Price:         strconv.Itoa(p.PriceOnline),
 			PriceCurrency: "MXN",
-			Url:           "/",
+			Url:           url,
 			Availability:  "https://schema.org/PreOrder",
 		},
 		AggregateRating: aggrRating,
 		Availability:    p.Availability,
+		Weight:          fmt.Sprintf("%.2f kg", p.KgWeight),
+		Width:           fmt.Sprintf("%d cm", p.CmWidth),
+		Height:          fmt.Sprintf("%d cm", p.CmHeight),
+		Depth:           fmt.Sprintf("%d cm", p.CmDepth),
 	}
 
 	if !fromList {

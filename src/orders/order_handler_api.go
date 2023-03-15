@@ -54,19 +54,19 @@ func (OrderHandlerApi) deleteById(c *gin.Context) {
 	showOrder(c, orderDeleted)
 }
 
-func (OrderHandlerApi) confirmByClient(c *gin.Context) {
+func (OrderHandlerApi) confirmPaymentByClient(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	id := apiHelper.GetIntParam(c, "id")
 
 	token := apiHelper.GetRequiredToken(c)
 
-	confirmedByClient := orderServ.confirmByClient(id, token.IdUser)
+	confirmedByClient := orderServ.confirmPaymentByClient(id, token.IdUser)
 
 	showOrder(c, confirmedByClient)
 }
 
-func (OrderHandlerApi) confirmByStaff(c *gin.Context) {
+func (OrderHandlerApi) confirmPaymentByStaff(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 
 	id := apiHelper.GetIntParam(c, "id")
@@ -76,7 +76,7 @@ func (OrderHandlerApi) confirmByStaff(c *gin.Context) {
 		panic(errorss.UnAuthUser)
 	}
 
-	confirmedByStaff := orderServ.confirmByStaff(id, token.IdUser)
+	confirmedByStaff := orderServ.confirmPaymentByStaff(id, token.IdUser)
 
 	showOrder(c, confirmedByStaff)
 }
@@ -148,6 +148,62 @@ func (OrderHandlerApi) calcShipCost(c *gin.Context) {
 
 }
 
+func (OrderHandlerApi) setNote(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	newNoteOrder := getOrderFromRequest(c)
+	token := apiHelper.GetRequiredToken(c)
+
+	var orderUpdated *Order
+	if usrServ.CheckRol([]string{"admin"}, token) {
+		orderUpdated = orderServ.setNoteStaff(newNoteOrder)
+	} else {
+		orderUpdated = orderServ.setNoteClient(newNoteOrder, token.IdUser)
+	}
+
+	showOrder(c, orderUpdated)
+}
+
+func (OrderHandlerApi) confirmSentAt(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+	newInfo := getOrderFromRequest(c)
+
+	token := apiHelper.GetRequiredToken(c)
+	if !usrServ.CheckRol([]string{"admin"}, token) {
+		panic(errorss.UnAuthUser)
+	}
+
+	orderUpdated := orderServ.confirmSentAt(idOrder, newInfo.ShippingLink)
+
+	showOrder(c, orderUpdated)
+}
+
+func (OrderHandlerApi) confirmDeliveredAtByClient(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	_ = apiHelper.GetRequiredToken(c)
+
+	orderUpdated := orderServ.confirmDeliveredAtByClient(idOrder)
+
+	showOrder(c, orderUpdated)
+}
+
+func (OrderHandlerApi) confirmDeliveredAtByStaff(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	idOrder := apiHelper.GetIntParam(c, "id")
+
+	_ = apiHelper.GetRequiredToken(c)
+
+	orderUpdated := orderServ.confirmDeliveredAtByStaff(idOrder)
+
+	showOrder(c, orderUpdated)
+}
+
 //==========
 
 func getOrderFromRequest(c *gin.Context) (o *Order) {
@@ -167,10 +223,5 @@ func showOrder(c *gin.Context, p *Order) {
 }
 
 func showOrders(c *gin.Context, orders *[]Order) {
-	if orders == nil || len(*orders) <= 0 {
-		c.JSON(http.StatusNotFound, errorss.ErrorResponseModel{HttpStatus: 404, Cause: "orders not found"})
-		return
-	}
-
 	c.JSON(http.StatusOK, orders)
 }

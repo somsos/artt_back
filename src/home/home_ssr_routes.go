@@ -32,6 +32,17 @@ func (HomeSSRHandler) home(c *gin.Context) {
 
 }
 
+func (HomeSSRHandler) generalInfo(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	c.HTML(
+		http.StatusOK,
+		"general-info",
+		gin.H{
+			"LOCALBUS_JSONLD": localInfoLDJson,
+		})
+}
+
 func (HomeSSRHandler) getPostalCode(c *gin.Context) {
 
 	defer apiHelper.HandleApiError(c)

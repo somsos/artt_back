@@ -75,6 +75,7 @@ type PaymentInfomation struct {
 	Owner    string
 	BankName string
 	Concept  string
+	CardNum  string
 }
 
 type SslInformation struct {
@@ -135,6 +136,7 @@ func (c *Constants) loadPaymantInfo() {
 	c.PaymentInfo.Owner = os.Getenv("PAYMENT_INFO_OWNER")
 	c.PaymentInfo.BankName = os.Getenv("PAYMENT_INFO_BANK_NAME")
 	c.PaymentInfo.Concept = os.Getenv("PAYMENT_INFO_CONCEPT")
+	c.PaymentInfo.CardNum = os.Getenv("PAYMENT_INFO_CARD_NUM")
 }
 
 func (c *Constants) loadDBCredentials() {

@@ -1,0 +1,20 @@
+{{define "title"}}Informacion general{{ end }}
+
+{{define "content"}}
+  <script id="localbus_jsonld" type="application/ld+json">
+    {{.LOCALBUS_JSONLD}}
+  </script>
+
+  <wc-layout>
+    <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+    
+    <wc-general-info id="content-page">
+      <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+    </wc-home>
+
+  </wc-layout>
+{{ end }}
+
+{{define "js"}}
+  <script defer src="{{Constants.WebComponentsFolder}}/wc-general-info.js?v={{Constants.FrontVersion}}"></script>
+{{ end }}

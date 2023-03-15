@@ -10,16 +10,23 @@ import (
 )
 
 type Order struct {
-	Id                int            `json:"id"`
-	IdUser            int            `json:"idUser"`
-	Lines             []Lines        `json:"products" gorm:"-:all"`
-	CreatedAt         time.Time      `json:"created_at"`
-	UpdatedAt         time.Time      `json:"-"`
-	DeletedAt         gorm.DeletedAt `json:"-"`
-	ConfirmedByClient time.Time      `json:"confirmedByClient"`
-	ConfirmedByStaff  time.Time      `json:"confirmedByStaff"`
-	Paid              uint           `json:"paid"`
-	ShippingCostAprox uint           `json:"shippingCostAprox"`
+	Id                         int            `json:"id"`
+	IdUser                     int            `json:"idUser"`
+	Lines                      []Lines        `json:"products" gorm:"-:all"`
+	CreatedAt                  time.Time      `json:"created_at"`
+	UpdatedAt                  time.Time      `json:"-"`
+	DeletedAt                  gorm.DeletedAt `json:"-"`
+	ConfirmedByClient          time.Time      `json:"confirmedPaymentByClient"`
+	ConfirmedByStaff           time.Time      `json:"confirmedPaymentByStaff"`
+	Paid                       uint           `json:"paid"`
+	ShippingCostAprox          uint           `json:"shippingCostAprox"`
+	NoteClient                 string         `json:"noteClient"`
+	NoteStaffToClient          string         `json:"noteStaffToClient"`
+	NoteStaffPrivate           string         `json:"noteStaffPrivate"`
+	SentAt                     time.Time      `json:"sentAt"`
+	ConfirmDeliveredAtByClient time.Time      `json:"confirmDeliveredAtByClient"`
+	ConfirmDeliveredAtByStaff  time.Time      `json:"confirmDeliveredAtByStaff"`
+	ShippingLink               string         `json:"shippingLink"`
 }
 
 func (Order) TableName() string {
@@ -92,7 +99,7 @@ func (o Order) getNewProductsAvailability(products []product.ProductModel, reduc
 
 func (o Order) getTotal() (total uint) {
 	for i := range o.Lines {
-		unitaryPrice := o.Lines[i].Price
+		unitaryPrice := o.Lines[i].PriceOnline
 		amout := o.Lines[i].Amount
 		total += uint(unitaryPrice * amout)
 	}
@@ -104,7 +111,7 @@ type Lines struct {
 	IdProduct    int            `json:"idProduct"`
 	Amount       int            `json:"amount"`
 	Name         string         `json:"name" gorm:"-:all"`
-	Price        int            `json:"unitaryPrice" gorm:"-:all"`
+	PriceOnline  int            `json:"unitaryPrice" gorm:"-:all"`
 	Manufacturer uint           `json:"manufacturer" gorm:"-:all"`
 	CreatedAt    time.Time      `json:"-"`
 	UpdatedAt    time.Time      `json:"-"`

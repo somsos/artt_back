@@ -2,9 +2,7 @@ package blog
 
 import (
 	"fmt"
-	"regexp"
 	"strconv"
-	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -32,28 +30,8 @@ func (BlogModel) TableName() string {
 }
 
 func (b BlogModel) getUrl() string {
-	return fmt.Sprintf("%v/%v/%v-%v", constants.BackUrl, "blogs", toSlug(b.Title), b.Id)
-}
-
-func toSlug(str string) string {
-	str = strings.TrimSpace(str) // trim
-	str = strings.ToLower(str)
-
-	// remove accents, swap ñ for n, etc
-	from := "àáäâèéëêìíïîòóöôùúüûñç·/_,:;"
-	to := "aaaaeeeeiiiioooouuuunc------"
-
-	for i := 0; i < len(to); i++ {
-		fromC := from[i : i+1]
-		toC := to[i : i+1]
-		str = strings.ReplaceAll(str, fromC, toC)
-	}
-
-	str = regexp.MustCompile("[^a-z0-9 -]").ReplaceAllString(str, "")
-	str = regexp.MustCompile("\\s+").ReplaceAllString(str, "-")
-	str = regexp.MustCompile("-+").ReplaceAllString(str, "-")
-
-	return str
+	titleSlug := utils.ToSlug(b.Title)
+	return fmt.Sprintf("%v/%v/%v-%v", constants.BackUrl, "blogs", titleSlug, b.Id)
 }
 
 func (BlogModel) fromResume(br BlogResume) BlogModel {
