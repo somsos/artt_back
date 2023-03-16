@@ -440,6 +440,7 @@ curl http://www.artesaniastlaxco_local.com:8000/api/orders/find \
 
 3, Delete by id
 
+
 ```r
 curl http://www.artesaniastlaxco_local.com:8000/api/orders/1 --request "DELETE" | json_pp
 ```
