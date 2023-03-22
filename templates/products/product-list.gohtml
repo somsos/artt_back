@@ -1,17 +1,25 @@
 {{define "title"}}Products{{ end }}
 
+
 {{define "content"}}
 <script id="products_jsonld" type="application/ld+json">
   {{.PRODUCTS_JSONLD}}
 </script>
+
+
 <wc-layout>
+
   <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
-  <wc-product-store-page id="content-page">
-  <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+  
+  <wc-product-store-page id="content-page" maker="{{.MAKER}}">
+    <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
   </wc-product-store-page>
+
 </wc-layout>
+
 {{ end }}
 
+
 {{define "js"}}
-<script defer src="{{Constants.WebComponentsFolder}}/wc-product-store-page.js?v={{Constants.FrontVersion}}"></script>
+  <script defer src="{{Constants.WebComponentsFolder}}/wc-product-store-page.js?v={{Constants.FrontVersion}}"></script>
 {{ end }}

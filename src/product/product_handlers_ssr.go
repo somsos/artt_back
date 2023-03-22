@@ -10,6 +10,7 @@ import (
 type IProductSsrHadler interface {
 	findAll(c *gin.Context)
 	findDetails(c *gin.Context)
+	findByMaker(c *gin.Context)
 }
 
 type ProductSsrHadler struct {
@@ -20,8 +21,13 @@ func (ProductSsrHadler) findAll(c *gin.Context) {
 	allProducts := productServ.FindAllProductResume(false)
 	allProductsJSONLD := ProductModelToArrayJSONLD(*allProducts)
 
-	c.HTML(http.StatusOK, "product-list", gin.H{"PRODUCTS_JSONLD": allProductsJSONLD.Val})
-
+	c.HTML(
+		http.StatusOK, "product-list",
+		gin.H{
+			"PRODUCTS_JSONLD": allProductsJSONLD.Val,
+			"MAKER":           "",
+		},
+	)
 }
 
 func (ProductSsrHadler) findDetails(c *gin.Context) {
@@ -36,4 +42,23 @@ func (ProductSsrHadler) findDetails(c *gin.Context) {
 		"PRODUCT": productDetailsLDJson,
 	}
 	c.HTML(http.StatusOK, "product-details", data)
+}
+
+func (ProductSsrHadler) findByMaker(c *gin.Context) {
+	defer apiHelper.HandleSSRError(c)
+	id := uint(apiHelper.GetLastNumberInParam(c, "name"))
+
+	maker := usrServ.FindById(id)
+
+	productsOfMaker := productServ.findByManufacturer(id)
+	productsOfMakerJSONLD := ProductModelToArrayJSONLD(*productsOfMaker)
+
+	c.HTML(
+		http.StatusOK,
+		"product-list",
+		gin.H{
+			"PRODUCTS_JSONLD": productsOfMakerJSONLD.Val,
+			"MAKER":           maker.FullName,
+		},
+	)
 }

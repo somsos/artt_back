@@ -36,8 +36,16 @@ var apiHelper = helpers.ApiHelper{}
 
 func (BlogHandler) findAll(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
-	var allBlogs = blogS.findAll(true)
-	c.JSON(http.StatusOK, allBlogs)
+
+	token := apiHelper.GetOptionalToken(c)
+	if token.IdUser == constants.AdminUserId {
+		allBlogs := blogS.findAll(true)
+		c.JSON(http.StatusOK, allBlogs)
+	} else {
+		blogsMaker := blogS.findByMaker(int(token.IdUser))
+		c.JSON(http.StatusOK, blogsMaker)
+	}
+
 }
 
 func (BlogHandler) findById(c *gin.Context) {
@@ -70,6 +78,7 @@ func (BlogHandler) save(c *gin.Context) {
 	}
 
 	newBlog := getBlogFromRequest(c)
+	newBlog.IdUser = token.IdUser
 	savedBlog := blogS.save(newBlog)
 	showBlog(c, savedBlog)
 }

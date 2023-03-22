@@ -18,6 +18,9 @@ type UserModel struct {
 	Suburb         string      `json:"suburb"`
 	Street         string      `json:"street"`
 	StreetNum      string      `json:"streetNum"`
+	Description    string      `json:"description"`
+	IdImage        int         `json:"idImage" gorm:"-:all"`
+	Links          []Link      `json:"links" gorm:"foreignKey:IdUser;references:ID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
 }
 
 func (UserModel) TableName() string {
@@ -64,3 +67,23 @@ func (user UserModel) String() string {
 		user.ID, user.Email, user.Password, user.ActivationHash, user.LastLogin)
 }
 */
+
+type UserImage struct {
+	Id     int    `json:"id"`
+	IdUser int    `json:"idUser"`
+	Base64 string `json:"base64"`
+}
+
+func (UserImage) TableName() string {
+	return "user_images"
+}
+
+type Link struct {
+	IdUser int    `json:"idUser"`
+	Label  string `json:"label"`
+	Url    string `json:"url"`
+}
+
+func (Link) TableName() string {
+	return "user_links"
+}

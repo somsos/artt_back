@@ -1,6 +1,7 @@
 package blog
 
 import (
+	"fmt"
 	"strings"
 	"users_api/src/errorss"
 )
@@ -22,6 +23,7 @@ type IBlogRepository interface {
 	findBlogComment(idComment int) *BlogComment
 	addComment(toAdd BlogComment) BlogComment
 	deleteComment(toDel *BlogComment)
+	findByMaker(idMaker int) *[]BlogModel
 }
 
 type BlogRepository struct {
@@ -234,4 +236,9 @@ func (BlogRepository) findAllComments() []BlogComment {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding all blog comments"})
 	}
 	return all
+}
+
+func (br BlogRepository) findByMaker(idMaker int) *[]BlogModel {
+	blogsMaker := br.findAll("id_user = " + fmt.Sprint(idMaker))
+	return blogsMaker
 }

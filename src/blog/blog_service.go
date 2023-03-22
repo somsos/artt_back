@@ -8,6 +8,7 @@ type IBlogService interface {
 	findAll(isApi bool) *[]BlogModel
 	FindOnHomeScreen() *[]BlogModel
 	findById(id int) *BlogModel
+	findByMaker(idMaker int) *[]BlogModel
 	save(newBlog *BlogModel) *BlogModel
 	update(newBlog *BlogModel) *BlogModel
 	deleteById(idToDel int) *BlogModel
@@ -50,6 +51,11 @@ func (BlogService) findById(id int) *BlogModel {
 		panic(errorss.ErrorResponseModel{HttpStatus: 404, Cause: "blog not finded"})
 	}
 	return finded
+}
+
+func (BlogService) findByMaker(idMaker int) *[]BlogModel {
+	blogOfMaker := blogRepo.findByMaker(idMaker)
+	return blogOfMaker
 }
 
 func (BlogService) save(newBlog *BlogModel) *BlogModel {

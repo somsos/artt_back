@@ -2,26 +2,23 @@ package users
 
 import (
 	"fmt"
+	"strings"
 	"users_api/src/errorss"
 	"users_api/src/helpers"
 )
 
 type IUserService interface {
 	findAll() *[]UserModel
-
+	findAllAllowedMakers() *[]UserModel
 	save(newUser UserModel) *UserModel
-
 	FindById(id uint) *UserModel
-
 	update(newInfo *UserModel) *UserModel
-
 	delete(id uint) *UserModel
-
 	activate(id uint, code string) *errorss.ErrorResponseModel
-
 	login(toLoggin *UserModel) (token string, user *UserModel)
-
 	CheckRol(rolToSearch []string, token *helpers.TokenModel) bool
+	saveImage(*UserImage)
+	findImage(idImage int) *UserImage
 }
 
 type UserService struct {
@@ -128,4 +125,20 @@ func (uServ UserService) CheckRol(rolToSearch []string, token *helpers.TokenMode
 	userLogged := usrServ.FindById(token.IdUser)
 
 	return userLogged.HasRols(rolToSearch...)
+}
+
+func (uServ UserService) findAllAllowedMakers() *[]UserModel {
+	makers := userRepo.findByRoles([]string{"admin", "products"})
+	return &makers
+}
+
+func (uServ UserService) saveImage(userImage *UserImage) {
+	userRepo.saveImage(userImage)
+}
+
+func (uServ UserService) findImage(idImage int) *UserImage {
+	found := userRepo.findImage(idImage)
+	startCut := strings.Index(found.Base64, ",") + 1
+	found.Base64 = found.Base64[startCut:]
+	return found
 }

@@ -46,6 +46,7 @@ func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
 
 	r.GET("/blogs", blogSSRHandler.findAll)
 	r.GET("/blogs/:name", blogSSRHandler.findById)
+	r.GET("/blogs/f/:name", blogSSRHandler.findByMaker)
 
 	templatesProducts := []helpers.TemplateModel{
 		{
