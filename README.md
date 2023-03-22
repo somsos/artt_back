@@ -133,6 +133,18 @@ curl http://www.artesaniastlaxco_local.com:8000/api/users/login \
 
 ```
 
+8, Find all allowed makers
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/users/allowed-makers --request "GET"
+```
+
+9, See user image found by id_image
+
+```r
+browser: http://www.artesaniastlaxco_local.com:8000/api/users/images/1
+```
+
 ### Api Productos
 
 1, get All products

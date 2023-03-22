@@ -14,6 +14,7 @@ type BlogModel struct {
 	Body           string         `json:"body,omitempty" gorm:"not null"`
 	Thumbnail      string         `json:"thumbnail,omitempty"`
 	Author         string         `json:"author" gorm:"not null"`
+	IdUser         uint           `json:"idUser"`
 	Abstract       string         `json:"abstract" gorm:"not null;size:130"`
 	Likes          int            `json:"likes" gorm:"-:all"`
 	Comments       []BlogComment  `json:"comment,omitempty" gorm:"-:all"`

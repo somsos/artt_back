@@ -9,6 +9,7 @@ import (
 type IBlogSSRHandler interface {
 	findAll(c *gin.Context)
 	findById(c *gin.Context)
+	findByMaker(c *gin.Context)
 }
 
 type BlogSSRHandler struct{}
@@ -22,6 +23,23 @@ func (BlogSSRHandler) findAll(c *gin.Context) {
 
 	c.HTML(http.StatusOK, "blog-list", gin.H{"BLOGS_JSONLD": allBlogsJSONLD.Val})
 
+}
+
+func (BlogSSRHandler) findByMaker(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+	idMaker := apiHelper.GetLastNumberInParam(c, "name")
+	maker := usrServ.FindById(uint(idMaker))
+	makerBlogs := blogS.findByMaker(idMaker)
+
+	allBlogsJSONLD := BlogModelToArrayJSONLD(*makerBlogs)
+	c.HTML(
+		http.StatusOK,
+		"blog-list",
+		gin.H{
+			"BLOGS_JSONLD": allBlogsJSONLD.Val,
+			"MAKER":        maker.FullName,
+		},
+	)
 }
 
 func (BlogSSRHandler) findById(c *gin.Context) {

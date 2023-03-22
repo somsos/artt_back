@@ -16,6 +16,9 @@ type IUserHadler interface {
 	deleteById(c *gin.Context)
 	activate(c *gin.Context)
 	login(c *gin.Context)
+	findAllAllowedMakers(c *gin.Context)
+	saveImage(c *gin.Context)
+	findImage(c *gin.Context)
 }
 
 type UserHadler struct {
@@ -121,6 +124,42 @@ func (UserHadler) login(c *gin.Context) {
 
 	c.Writer.Header().Set("Token", token)
 	showUser(c, user)
+}
+
+func (UserHadler) findAllAllowedMakers(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+	allMakers := usrServ.findAllAllowedMakers()
+	c.JSON(http.StatusOK, allMakers)
+}
+
+func (UserHadler) saveImage(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	token := apiHelper.GetRequiredToken(c)
+	if !usrServ.CheckRol([]string{"admin", "products"}, token) {
+		panic(errorss.UnAuthUser)
+	}
+
+	userImage := UserImage{}
+	if err := c.BindJSON(&userImage); err != nil {
+		panic(err)
+	}
+
+	if token.IdUser != uint(userImage.IdUser) {
+		panic(errorss.ErrorResponseModel{HttpStatus: 401, Cause: "user session and user image does not match"})
+	}
+
+	usrServ.saveImage(&userImage)
+
+	//apiHelper.ShowImageInBase64(c, saved)
+	c.JSON(http.StatusOK, userImage)
+}
+
+func (UserHadler) findImage(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+	idImage := apiHelper.GetIntParam(c, "idImage")
+	imageFound := usrServ.findImage(idImage)
+	apiHelper.ShowImageInBase64(c, imageFound.Base64)
 }
 
 func showUser(c *gin.Context, user *UserModel) {
