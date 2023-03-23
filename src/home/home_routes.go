@@ -13,11 +13,13 @@ var productServ = product.ProductService{}
 var blogS blog.IBlogService = blog.BlogService{}
 var localInfoLDJson = LocalBusinessLDJSON{}
 var constants *helpers.Constants
+var dbHelper *helpers.DBHelper = nil
 
-func LinkDependencies(constantsIn *helpers.Constants) {
+func LinkDependencies(constantsIn *helpers.Constants, dbHelperIn *helpers.DBHelper) {
 	constants = constantsIn
 	localInfoLDJson.readFromLocalFile(&localInfoLDJson)
 	constantsIn.SiteName = localInfoLDJson.Name
+	dbHelper = dbHelperIn
 }
 
 func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
@@ -26,6 +28,7 @@ func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
 	r.GET("/", homeSSRHandler.home)
 	r.GET("/informacion-general", homeSSRHandler.generalInfo)
 	r.GET("/postalCode/:cp", homeSSRHandler.getPostalCode)
+	r.POST("/api/browser_logs", homeSSRHandler.saveBrowserLog)
 
 	templatesH := []helpers.TemplateModel{
 		{

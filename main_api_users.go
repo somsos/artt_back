@@ -43,7 +43,7 @@ func main() {
 	product.LinkDependencies(dbHelper, constants)
 	blog.LinkDependencies(dbHelper, constants)
 	orders.LinkDependencies(dbHelper, emailSender, constants)
-	home.LinkDependencies(&constants)
+	home.LinkDependencies(&constants, dbHelper)
 
 	gin.SetMode(gin.DebugMode)
 

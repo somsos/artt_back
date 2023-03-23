@@ -58,3 +58,50 @@ func (HomeSSRHandler) getPostalCode(c *gin.Context) {
 	c.JSON(http.StatusOK, &place)
 
 }
+
+type BrowserLog struct {
+	Id                   uint   `json:"id"`
+	IdUser               uint   `json:"idUser"`
+	Name                 string `json:"name"`
+	IdBrowser            string `json:"idBrowser"`
+	Url                  string `json:"url"`
+	BrowserName          string `json:"browserName"`
+	Os                   string `json:"os"`
+	CreatedAt            string `json:"createdAt"`
+	LastMoveTime         string `json:"lastMoveTime"`
+	LastMoveName         string `json:"lastMoveName"`
+	SecondsSinceLastMove uint   `json:"secondsSinceLastMove"`
+}
+
+func (BrowserLog) TableName() string {
+	return "browser_logs"
+}
+
+func (l *BrowserLog) fromRequest(c *gin.Context) {
+	if err := c.ShouldBindJSON(&l); err != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "bad order json format"})
+	}
+}
+
+func (l *BrowserLog) save() {
+	tx := dbHelper.DB.Create(l)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error saving browser log: " + tx.Error.Error()})
+	}
+}
+
+func (l *BrowserLog) showAsJson(c *gin.Context) {
+	if l != nil {
+		c.JSON(http.StatusOK, l)
+	} else {
+		c.JSON(http.StatusNotFound, errorss.ErrorResponseModel{HttpStatus: 404, Cause: "orders not found"})
+	}
+}
+
+func (HomeSSRHandler) saveBrowserLog(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+	logReceived := BrowserLog{}
+	logReceived.fromRequest(c)
+	logReceived.save()
+	logReceived.showAsJson(c)
+}
