@@ -29,6 +29,7 @@ func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
 	r.GET("/informacion-general", homeSSRHandler.generalInfo)
 	r.GET("/postalCode/:cp", homeSSRHandler.getPostalCode)
 	r.POST("/api/browser_logs", homeSSRHandler.saveBrowserLog)
+	r.GET("/api/browser_logs", homeSSRHandler.findPage)
 
 	templatesH := []helpers.TemplateModel{
 		{

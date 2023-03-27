@@ -710,3 +710,5 @@ RUN apk add curl
 curl 'http://www.artesaniastlaxco_local.com:8000/api/browser_logs' \
   -X POST \
   --data-raw '{"name":"Load home","idBrowser":"ouqulbnaw6g4aaf0p82icp","url":"http://www.artesaniastlaxco_local.com:8000/","browserName":"Firefox","os":"Linux","createdAt":"2023-03-23 03:57:48","lastMoveTime":"2023-03-23 03:40:24","lastMoveName":"Load home","secondsSinceLastMove":1044}'
+
+http://www.artesaniastlaxco_local.com:8000/api/browser_logs?page=1&rows=10

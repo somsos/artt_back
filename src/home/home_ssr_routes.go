@@ -2,6 +2,8 @@ package home
 
 import (
 	"net/http"
+	"strconv"
+	"strings"
 	"users_api/src/blog"
 	"users_api/src/errorss"
 	"users_api/src/helpers"
@@ -90,6 +92,40 @@ func (l *BrowserLog) save() {
 	}
 }
 
+// TODO: Refactor start
+func (l *BrowserLog) findPage(rows int, page int) *[]BrowserLog {
+	result := []BrowserLog{}
+	query := "SELECT * FROM fn_visits_show_n_page_x(?, ?)"
+	tx := dbHelper.DB.Raw(query, rows, page).Scan(&result)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error saving browser log: " + tx.Error.Error()})
+	}
+	return &result
+}
+
+func (l *BrowserLog) findPageByIdBrowser(rows int, page int, idBrowser string) *[]BrowserLog {
+	result := []BrowserLog{}
+	idBrowser = strings.ReplaceAll(idBrowser, " ", "")
+	query := "SELECT * FROM fn_visits_show_n_page_x_id_browser(?, ?, ?)"
+	tx := dbHelper.DB.Raw(query, rows, page, idBrowser).Scan(&result)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error saving browser log: " + tx.Error.Error()})
+	}
+	return &result
+}
+
+func (l *BrowserLog) findPageByUserId(rows int, page int, idUser int) *[]BrowserLog {
+	result := []BrowserLog{}
+	query := "SELECT * FROM fn_visits_show_n_page_x_id_user(?, ?, ?)"
+	tx := dbHelper.DB.Raw(query, rows, page, idUser).Scan(&result)
+	if tx.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error saving browser log: " + tx.Error.Error()})
+	}
+	return &result
+}
+
+//TODO: Refactor end
+
 func (l *BrowserLog) showAsJson(c *gin.Context) {
 	if l != nil {
 		c.JSON(http.StatusOK, l)
@@ -104,4 +140,30 @@ func (HomeSSRHandler) saveBrowserLog(c *gin.Context) {
 	logReceived.fromRequest(c)
 	logReceived.save()
 	logReceived.showAsJson(c)
+}
+
+func (HomeSSRHandler) findPage(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+	page, err1 := strconv.Atoi(c.DefaultQuery("page", "0"))
+	rows, err2 := strconv.Atoi(c.DefaultQuery("rows", "0"))
+	idBrowser := c.DefaultQuery("idBrowser", "_")
+	idUser, err3 := strconv.Atoi(c.DefaultQuery("idUser", "-1"))
+
+	if (err1 != nil || err2 != nil || err3 != nil) || (page <= 0 || rows <= 0) {
+		panic(errorss.ErrorResponseModel{HttpStatus: 400, Cause: "bad params, page and rows params are required as integer bigger than 0"})
+	}
+
+	helper := BrowserLog{}
+
+	var visits *[]BrowserLog
+
+	if idBrowser != "_" {
+		visits = helper.findPageByIdBrowser(rows, page, idBrowser)
+	} else if idUser >= 0 {
+		visits = helper.findPageByUserId(rows, page, idUser)
+	} else {
+		visits = helper.findPage(rows, page)
+	}
+
+	c.JSON(http.StatusOK, visits)
 }
