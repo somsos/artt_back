@@ -32,7 +32,7 @@ type BlogRepository struct {
 func (br BlogRepository) findAll(filter string) *[]BlogModel {
 	all := []BlogModel{}
 	dbHelper.DB.
-		Select("id", "title", "author", "abstract", "created_at", "updated_at").
+		Select("id", "title", "author", "id_user", "abstract", "created_at", "updated_at").
 		Where(filter).
 		Find(&all)
 	for i := range all {
