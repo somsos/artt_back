@@ -4,11 +4,14 @@ import (
 	"fmt"
 	"strings"
 	"users_api/src/errorss"
+
+	"github.com/sirupsen/logrus"
 )
 
 type IBlogRepository interface {
 	findAll(filter string) *[]BlogModel
 	findAllForClientList(homeScreen bool) *[]BlogModel
+	addVisit(idBlog int)
 
 	save(newBlog *BlogModel) *BlogModel
 	update(oldInfo, newInfo *BlogModel) *BlogModel
@@ -32,7 +35,7 @@ type BlogRepository struct {
 func (br BlogRepository) findAll(filter string) *[]BlogModel {
 	all := []BlogModel{}
 	dbHelper.DB.
-		Select("id", "title", "author", "id_user", "abstract", "created_at", "updated_at").
+		Select("id", "title", "author", "id_user", "abstract", "visits", "created_at", "updated_at").
 		Where(filter).
 		Find(&all)
 	for i := range all {
@@ -241,4 +244,11 @@ func (BlogRepository) findAllComments() []BlogComment {
 func (br BlogRepository) findByMaker(idMaker int) *[]BlogModel {
 	blogsMaker := br.findAll("id_user = " + fmt.Sprint(idMaker))
 	return blogsMaker
+}
+
+func (pr BlogRepository) addVisit(idBlog int) {
+	tx := dbHelper.DB.Exec("UPDATE blogs SET visits = visits + 1 WHERE id = ?", idBlog)
+	if tx.Error != nil {
+		logrus.Warn("Error to add visit to blog", tx.Error.Error())
+	}
 }

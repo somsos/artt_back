@@ -12,6 +12,7 @@ type IBlogService interface {
 	save(newBlog *BlogModel) *BlogModel
 	update(newBlog *BlogModel) *BlogModel
 	deleteById(idToDel int) *BlogModel
+	addVisit(idBlog int)
 
 	addLike(idBlog int, IdUser int) int
 	removeLike(idBlog int, IdUser int) int
@@ -82,6 +83,10 @@ func (bs BlogService) deleteById(idToDel int) *BlogModel {
 	blogToDel := bs.findById(idToDel)
 	blogDeleted := blogRepo.delete(blogToDel)
 	return blogDeleted
+}
+
+func (BlogService) addVisit(idBlog int) {
+	blogRepo.addVisit(idBlog)
 }
 
 func (bs BlogService) addLike(idProduct int, idUser int) int {

@@ -46,6 +46,7 @@ func (BlogSSRHandler) findById(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 	id := apiHelper.GetLastNumberInParam(c, "name")
 	var finded = blogS.findById(id)
+	blogS.addVisit(id)
 	finded.Thumbnail = ""
 
 	allBlogsJSONLD := BlogModelToJSONLDWrapped(*finded)

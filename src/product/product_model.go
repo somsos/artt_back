@@ -30,6 +30,7 @@ type ProductModel struct {
 	CmWidth        int            `json:"cmWidth"`
 	CmHeight       int            `json:"cmHeight"`
 	CmDepth        int            `json:"cmDepth"`
+	Visits         int            `json:"visits"`
 
 	/*
 		category

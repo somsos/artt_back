@@ -24,6 +24,7 @@ type BlogModel struct {
 	UpdatedAt      time.Time      `json:"updated_at"`
 	OnHomeScreen   time.Time      `json:"onHomeScreen,omitempty"`
 	DeletedAt      gorm.DeletedAt `json:"-"`
+	Visits         int            `json:"visits"`
 }
 
 func (BlogModel) TableName() string {

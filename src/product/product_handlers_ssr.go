@@ -34,6 +34,7 @@ func (ProductSsrHadler) findDetails(c *gin.Context) {
 	defer apiHelper.HandleSSRError(c)
 	id := apiHelper.GetLastNumberInParam(c, "name")
 	productDetails := productServ.findById(id)
+	productServ.addVisit(id)
 	if !productDetails.IsHidden.IsZero() || !productDetails.IsHiddenAdmin.IsZero() {
 		panic(errorss.ErrorResponseModel{HttpStatus: 404, Cause: "Producto no encontrado o sin visibilidad"})
 	}

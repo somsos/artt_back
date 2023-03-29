@@ -53,6 +53,10 @@ func (ProductService) findById(id int) (finded *ProductModel) {
 	return finded
 }
 
+func (ProductService) addVisit(id int) {
+	productDao.addVisit(id)
+}
+
 func (ProductService) findImageIdImage(idImage int) (finded *ProductImage) {
 	finded = productDao.findImageByIdImage(idImage)
 	if finded == nil {

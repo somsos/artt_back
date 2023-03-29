@@ -4,6 +4,7 @@ import (
 	"time"
 	"users_api/src/errorss"
 
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm/clause"
 )
 
@@ -52,6 +53,13 @@ func (pr ProductRepository) findAllProductResume(homeScreen bool) *[]ProductMode
 	}
 
 	return &allProducts
+}
+
+func (pr ProductRepository) addVisit(idProduct int) {
+	tx := dbHelper.DB.Exec("UPDATE products SET visits = visits + 1 WHERE id = ?", idProduct)
+	if tx.Error != nil {
+		logrus.Warn("Error to add visit to product", tx.Error.Error())
+	}
 }
 
 func (pr ProductRepository) cleanRepitedOnHomeScreen(allProducts *[]ProductModel) {
