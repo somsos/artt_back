@@ -35,7 +35,7 @@ func (UserHadler) getAll(c *gin.Context) {
 		panic(errorss.UnAuthUser)
 	}
 
-	allUsers := usrServ.findAll()
+	allUsers := usrServ.FindAll()
 	c.JSON(http.StatusOK, allUsers)
 }
 

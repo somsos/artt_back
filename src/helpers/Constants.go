@@ -52,6 +52,7 @@ type Constants struct {
 	SMTP                SMTPCredentials
 	PaymentInfo         PaymentInfomation
 	SslInfo             SslInformation
+	DateToDelete        int
 }
 
 type SMTPCredentials struct {
@@ -117,6 +118,7 @@ func (c *Constants) LoadConstants() {
 	c.loadSMTPInfo()
 	c.loadSSLInfo()
 
+	c.DateToDelete = 1902
 }
 
 func (c *Constants) IsProduction() bool {

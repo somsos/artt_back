@@ -2,13 +2,16 @@ package users
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"users_api/src/errorss"
 	"users_api/src/helpers"
+
+	"github.com/sirupsen/logrus"
 )
 
 type IUserService interface {
-	findAll() *[]UserModel
+	FindAll() *[]UserModel
 	findAllAllowedMakers() *[]UserModel
 	save(newUser UserModel) *UserModel
 	FindById(id uint) *UserModel
@@ -29,7 +32,7 @@ var userRepo IUserRepository = UserRepository{}
 var badCredentials = errorss.ErrorResponseModel{HttpStatus: 400, Cause: "Usuario o contraseña incorrectos"}
 var userNotFound = errorss.ErrorResponseModel{HttpStatus: 404, Cause: "Usuario no encontrado"}
 
-func (UserService) findAll() *[]UserModel {
+func (UserService) FindAll() *[]UserModel {
 	return userRepo.findAll()
 }
 
@@ -69,6 +72,20 @@ func (uServ UserService) delete(id uint) *UserModel {
 	}
 
 	userRepo.deleteUser(toDel.ID)
+
+	txDelProducts := dbHelper.DB.Exec("UPDATE products set deleted_at=now() where manufacturer = ?", toDel.ID)
+	if txDelProducts.Error != nil {
+		msg := "Error deleting products of deleted user" + strconv.Itoa(int(toDel.ID))
+		logrus.Warn(msg, txDelProducts.Error.Error())
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error al eliminar productos usuario"})
+	}
+
+	txDelBlogs := dbHelper.DB.Exec("UPDATE blogs set deleted_at=now() where id_user = ?", toDel.ID)
+	if txDelBlogs.Error != nil {
+		msg := "Error deleting blogs of deleted user" + strconv.Itoa(int(toDel.ID))
+		logrus.Warn(msg, txDelBlogs.Error.Error())
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error al eliminar blogs usuario"})
+	}
 
 	return toDel
 }

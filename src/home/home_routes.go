@@ -27,6 +27,8 @@ func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
 
 	r.GET("/", homeSSRHandler.home)
 	r.GET("/informacion-general", homeSSRHandler.generalInfo)
+	r.GET("/fabricantes", homeSSRHandler.findAllManufactures)
+
 	r.GET("/postalCode/:cp", homeSSRHandler.getPostalCode)
 	r.POST("/api/browser_logs", homeSSRHandler.saveBrowserLog)
 	r.GET("/api/browser_logs", homeSSRHandler.findPage)
@@ -40,6 +42,11 @@ func AddSsrRoutes(r *gin.Engine, tModels *[]helpers.TemplateModel) {
 		{
 			Name:       "general-info",
 			PagePath:   "templates/general-info.gohtml",
+			LayoutPath: helpers.LAYOUT_A,
+		},
+		{
+			Name:       "manufacturers-page",
+			PagePath:   "templates/manufacturers-page.gohtml",
 			LayoutPath: helpers.LAYOUT_A,
 		},
 	}

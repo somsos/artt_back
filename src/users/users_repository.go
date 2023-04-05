@@ -109,14 +109,18 @@ func (ur UserRepository) updateUser(oldUser *UserModel, newInfo *UserModel) (use
 }
 
 func (ur UserRepository) deleteUser(id uint) {
-	dbHelper.DB.Delete(&UserModel{}, id)
+	txD := dbHelper.DB.Delete(&UserModel{}, id)
+	if txD.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error deleting user: " + txD.Error.Error()})
+	}
 }
 
 func (ur UserRepository) findByRoles(roles []string) []UserModel {
 	foundUsers := []UserModel{}
 	tx1 := dbHelper.DB.
 		Preload(clause.Associations).
-		Select("id", "email", "full_name", "phone", "street", "street_num", "description").
+		Select("id", "email", "nickname", "phone", "street", "street_num", "description").
+		Order("created_at").
 		Find(&foundUsers)
 	if tx1.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding users"})

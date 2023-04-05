@@ -42,7 +42,7 @@ func (BlogHandler) findAll(c *gin.Context) {
 		allBlogs := blogS.findAll(true)
 		c.JSON(http.StatusOK, allBlogs)
 	} else {
-		blogsMaker := blogS.findByMaker(int(token.IdUser))
+		blogsMaker := blogS.findByMaker(token.IdUser)
 		c.JSON(http.StatusOK, blogsMaker)
 	}
 

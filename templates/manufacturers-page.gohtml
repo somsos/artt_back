@@ -1,0 +1,16 @@
+{{define "title"}}Informacion general{{ end }}
+
+{{define "content"}}
+  <wc-layout>
+    <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+    
+    <wc-manufacturers-page id="content-page">
+      <link href="{{Constants.StaticFolder}}/tailwin.css?v={{Constants.FrontVersion}}" rel="stylesheet" type="text/css" />
+    </wc-manufacturers-page>
+
+  </wc-layout>
+{{ end }}
+
+{{define "js"}}
+  <script defer src="{{Constants.WebComponentsFolder}}/wc-manufacturers-page.js?v={{Constants.FrontVersion}}"></script>
+{{ end }}

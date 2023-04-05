@@ -45,6 +45,16 @@ func (HomeSSRHandler) generalInfo(c *gin.Context) {
 		})
 }
 
+func (HomeSSRHandler) findAllManufactures(c *gin.Context) {
+	defer apiHelper.HandleApiError(c)
+
+	c.HTML(
+		http.StatusOK,
+		"manufacturers-page",
+		gin.H{},
+	)
+}
+
 func (HomeSSRHandler) getPostalCode(c *gin.Context) {
 
 	defer apiHelper.HandleApiError(c)

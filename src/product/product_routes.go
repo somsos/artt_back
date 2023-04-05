@@ -2,6 +2,7 @@ package product
 
 import (
 	"users_api/src/helpers"
+	"users_api/src/users"
 
 	"github.com/gin-gonic/gin"
 )
@@ -11,6 +12,10 @@ var productSsrhandler IProductSsrHadler = ProductSsrHadler{}
 var dbHelper *helpers.DBHelper = nil
 var constants helpers.Constants
 var utils = helpers.Utils{}
+
+var apiHelper = helpers.ApiHelper{}
+var usrServ users.IUserService = users.UserService{}
+var productServ = ProductService{}
 
 func LinkDependencies(db *helpers.DBHelper, c helpers.Constants) {
 	dbHelper = db

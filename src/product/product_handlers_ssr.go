@@ -59,7 +59,7 @@ func (ProductSsrHadler) findByMaker(c *gin.Context) {
 		"product-list",
 		gin.H{
 			"PRODUCTS_JSONLD": productsOfMakerJSONLD.Val,
-			"MAKER":           maker.FullName,
+			"MAKER":           maker.Nickname,
 		},
 	)
 }

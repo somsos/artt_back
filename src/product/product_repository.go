@@ -1,6 +1,7 @@
 package product
 
 import (
+	"strconv"
 	"time"
 	"users_api/src/errorss"
 
@@ -37,19 +38,31 @@ func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 	return &allProducts
 }
 
-func (pr ProductRepository) findAllProductResume(homeScreen bool) *[]ProductModel {
+func (pr ProductRepository) findAllProductResume(homeScreen bool, idMaker uint) *[]ProductModel {
 
 	allProductsResume := []ProductResume{}
-	q := "select id, name, description, price_online, comments, images, likes, availability, comments_rating from products_resume"
+	q := "SELECT id, name, description, price_online, comments, images, likes, availability, comments_rating, manufacturer FROM products_resume "
 	if homeScreen {
-		q += " where on_home_screen is not null"
+		q += "WHERE on_home_screen != '0001-01-01 00:00:00' AND on_home_screen_admin != '0001-01-01 00:00:00'"
 	}
+
 	dbHelper.DB.Raw(q).Scan(&allProductsResume)
 
 	allProducts := []ProductModel{}
 	for i := range allProductsResume {
 		newProduct := new(ProductModel).fromProductResume(allProductsResume[i])
 		allProducts = append(allProducts, newProduct)
+	}
+
+	if idMaker >= 1 {
+		filteredByMaker := []ProductModel{}
+		logrus.Info("Filter all products to only manufacturer " + strconv.Itoa(int(idMaker)))
+		for i := range allProducts {
+			if allProducts[i].Manufacturer == idMaker {
+				filteredByMaker = append(filteredByMaker, allProducts[i])
+			}
+		}
+		return &filteredByMaker
 	}
 
 	return &allProducts
@@ -93,7 +106,6 @@ func (pr ProductRepository) save(toSave *ProductModel) *ProductModel {
 	if tx.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error al guardar producto"})
 	}
-	pr.avoidZeroDatesInDBInProduct(toSave)
 	return toSave
 }
 
@@ -155,13 +167,46 @@ func (pr ProductRepository) delete(toDelete *ProductModel) *ProductModel {
 
 func (pr ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel {
 	newInfo.calcOnlinePrice()
-	tx := dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Updates(&newInfo)
-	if tx.Error != nil {
-		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating product"})
+	tx1 := dbHelper.DB.Model(&oldInfo).Omit(clause.Associations).Updates(&newInfo)
+	if tx1.Error != nil {
+		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating product" + tx1.Error.Error()})
 	}
+
+	pr.updateProductDate(newInfo.OnHomeScreen, "on_home_screen", oldInfo.ID)
+	pr.updateProductDate(newInfo.OnHomeScreenAdmin, "on_home_screen_admin", oldInfo.ID)
+	pr.updateProductDate(newInfo.IsHidden, "is_hidden", oldInfo.ID)
+	pr.updateProductDate(newInfo.IsHiddenAdmin, "is_hidden_admin", oldInfo.ID)
+	pr.setNullToDeleteDates(newInfo)
+
 	newInfo.ID = oldInfo.ID
-	pr.avoidZeroDatesInDBInProduct(newInfo)
 	return newInfo
+}
+
+func (_ ProductRepository) updateProductDate(toUpdate time.Time, datePropertyName string, idProduct int) {
+	if toUpdate.Year() == constants.DateToDelete {
+		tx3 := dbHelper.DB.Exec("update products set "+datePropertyName+"='0001-01-01 00:00:00' where id = ?;", idProduct)
+		if tx3.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating product." + datePropertyName + ":" + tx3.Error.Error()})
+		}
+	}
+}
+
+func (_ ProductRepository) setNullToDeleteDates(p *ProductModel) {
+	if p.IsHidden.Year() == constants.DateToDelete {
+		p.IsHidden = time.Time{}
+	}
+
+	if p.IsHiddenAdmin.Year() == constants.DateToDelete {
+		p.IsHiddenAdmin = time.Time{}
+	}
+
+	if p.OnHomeScreen.Year() == constants.DateToDelete {
+		p.OnHomeScreen = time.Time{}
+	}
+
+	if p.OnHomeScreenAdmin.Year() == constants.DateToDelete {
+		p.OnHomeScreenAdmin = time.Time{}
+	}
 }
 
 func (pr ProductRepository) UpdateAvailability(product ProductModel) {
@@ -320,18 +365,4 @@ func (ProductRepository) findAllComments() (all *[]Comment) {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error getting all comments"})
 	}
 	return all
-}
-
-// Utils
-
-func (ProductRepository) avoidZeroDatesInDBInProduct(p *ProductModel) {
-	if p.OnHomeScreen.IsZero() {
-		dbHelper.DB.Model(&p).Omit(clause.Associations).Update("on_home_screen", nil)
-	}
-	if p.IsHidden.IsZero() {
-		dbHelper.DB.Model(&p).Omit(clause.Associations).Update("is_hidden", nil)
-	}
-	if p.IsHiddenAdmin.IsZero() {
-		dbHelper.DB.Model(&p).Omit(clause.Associations).Update("is_hidden_admin", nil)
-	}
 }

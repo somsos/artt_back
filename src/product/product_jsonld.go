@@ -55,9 +55,9 @@ func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
 			AggregateRating: aggrRating,
 			Availability:    p.Availability,
 			Weight:          fmt.Sprintf("%f kg", p.KgWeight),
-			Width:           fmt.Sprintf("%d cm", p.CmWidth),
-			Height:          fmt.Sprintf("%d cm", p.CmHeight),
-			Depth:           fmt.Sprintf("%d cm", p.CmDepth),
+			Width:           fmt.Sprintf("%.2f cm", p.CmWidth),
+			Height:          fmt.Sprintf("%.2f cm", p.CmHeight),
+			Depth:           fmt.Sprintf("%.2f cm", p.CmDepth),
 		}
 
 		productListA = append(productListA, newProduct)
@@ -106,9 +106,9 @@ func ProductModelToJSONLD(p *ProductModel, fromList bool) ProductJSONLD {
 		AggregateRating: aggrRating,
 		Availability:    p.Availability,
 		Weight:          fmt.Sprintf("%.2f kg", p.KgWeight),
-		Width:           fmt.Sprintf("%d cm", p.CmWidth),
-		Height:          fmt.Sprintf("%d cm", p.CmHeight),
-		Depth:           fmt.Sprintf("%d cm", p.CmDepth),
+		Width:           fmt.Sprintf("%.1f cm", p.CmWidth),
+		Height:          fmt.Sprintf("%.1f cm", p.CmHeight),
+		Depth:           fmt.Sprintf("%.1f cm", p.CmDepth),
 	}
 
 	if !fromList {
@@ -204,7 +204,7 @@ func fromComment(c Comment) CommentJSONLD {
 		},
 		Author: Author{
 			Type:       "Person",
-			Name:       fmt.Sprint(c.IdUser),
+			Name:       c.Nickname,
 			Identifier: fmt.Sprint(c.IdUser),
 		},
 		Identifier:    fmt.Sprint(c.Id),

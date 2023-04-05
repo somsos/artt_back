@@ -1,14 +1,17 @@
 package blog
 
 import (
+	"strconv"
 	"users_api/src/errorss"
+
+	"github.com/sirupsen/logrus"
 )
 
 type IBlogService interface {
 	findAll(isApi bool) *[]BlogModel
 	FindOnHomeScreen() *[]BlogModel
 	findById(id int) *BlogModel
-	findByMaker(idMaker int) *[]BlogModel
+	findByMaker(idMaker uint) *[]BlogModel
 	save(newBlog *BlogModel) *BlogModel
 	update(newBlog *BlogModel) *BlogModel
 	deleteById(idToDel int) *BlogModel
@@ -47,16 +50,37 @@ func (BlogService) FindOnHomeScreen() *[]BlogModel {
 }
 
 func (BlogService) findById(id int) *BlogModel {
-	finded := blogRepo.findById(id)
-	if finded == nil {
+	found := blogRepo.findById(id)
+	if found == nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 404, Cause: "blog not finded"})
 	}
-	return finded
+
+	users := *usrServ.FindAll()
+
+	for i := range found.Comments {
+		for j := range users {
+			if found.Comments[i].IdUser == int(users[j].ID) {
+				found.Comments[i].Nickname = users[j].Nickname
+				break
+			}
+		}
+	}
+
+	return found
 }
 
-func (BlogService) findByMaker(idMaker int) *[]BlogModel {
-	blogOfMaker := blogRepo.findByMaker(idMaker)
-	return blogOfMaker
+func (BlogService) findByMaker(idMaker uint) *[]BlogModel {
+	allBlogs := *blogRepo.findAllForClientList(false)
+
+	filteredByMaker := []BlogModel{}
+	logrus.Info("Filter all blogs to only by idUser " + strconv.Itoa(int(idMaker)))
+	for i := range allBlogs {
+		if allBlogs[i].IdUser == idMaker {
+			filteredByMaker = append(filteredByMaker, allBlogs[i])
+		}
+	}
+
+	return &filteredByMaker
 }
 
 func (BlogService) save(newBlog *BlogModel) *BlogModel {

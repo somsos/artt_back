@@ -1,7 +1,6 @@
 package product
 
 import (
-	"fmt"
 	"users_api/src/errorss"
 	"users_api/src/users"
 )
@@ -23,12 +22,12 @@ func (ProductService) findAll(isAdmin bool) (all *[]ProductModel) {
 }
 
 func (ProductService) FindAllProductResume(homeScreen bool) (all *[]ProductModel) {
-	all = productDao.findAllProductResume(homeScreen)
+	all = productDao.findAllProductResume(homeScreen, 0)
 	return all
 }
 
 func (ProductService) findByManufacturer(idUser uint) *[]ProductModel {
-	byManufacturer := productDao.findAll("manufacturer = " + fmt.Sprint(idUser))
+	byManufacturer := productDao.findAllProductResume(false, idUser)
 	return byManufacturer
 }
 
@@ -44,13 +43,24 @@ func (ps ProductService) saveImage(idProduct int, toSave *ProductImage) (saved *
 	return saved
 }
 
-func (ProductService) findById(id int) (finded *ProductModel) {
-	finded = productDao.FindById(id)
-	if finded == nil {
+func (ProductService) findById(id int) (found *ProductModel) {
+	found = productDao.FindById(id)
+	if found == nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 404, Cause: "Product not found"})
 	}
 
-	return finded
+	users := *usrServ.FindAll()
+
+	for i := range found.Comments {
+		for j := range users {
+			if found.Comments[i].IdUser == int(users[j].ID) {
+				found.Comments[i].Nickname = users[j].Nickname
+				break
+			}
+		}
+	}
+
+	return found
 }
 
 func (ProductService) addVisit(id int) {
@@ -97,6 +107,7 @@ func (ps ProductService) update(newInfo *ProductModel, authUser *users.UserModel
 	newInfo.Likes = 0
 	if isAdmin == false {
 		newInfo.IsHiddenAdmin = oldInfo.IsHiddenAdmin
+		newInfo.OnHomeScreenAdmin = oldInfo.IsHiddenAdmin
 	}
 
 	updated = productDao.update(oldInfo, newInfo)

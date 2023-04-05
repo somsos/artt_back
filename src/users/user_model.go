@@ -21,6 +21,7 @@ type UserModel struct {
 	Description    string      `json:"description"`
 	IdImage        int         `json:"idImage" gorm:"-:all"`
 	Links          []Link      `json:"links" gorm:"foreignKey:IdUser;references:ID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	Nickname       string      `json:"nickname"`
 }
 
 func (UserModel) TableName() string {

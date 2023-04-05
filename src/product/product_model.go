@@ -10,27 +10,28 @@ import (
 )
 
 type ProductModel struct {
-	ID             int            `json:"id" gorm:"primaryKey"`
-	Name           string         `json:"name" gorm:"size:60"`
-	Price          int            `json:"price"`
-	PriceOnline    int            `json:"priceOnline"`
-	Description    string         `json:"description" gorm:"size:160"`
-	Likes          int            `json:"likes" gorm:"-:all"`
-	Images         []ProductImage `json:"images,omitempty" gorm:"foreignKey:ID"`
-	Comments       []Comment      `json:"comments,omitempty" gorm:"-:all"`
-	OnHomeScreen   time.Time      `json:"onHomeScreen,omitempty"`
-	CommentCount   int            `json:"commentCount" gorm:"-:all"`
-	CommentsRating float32        `json:"commentsRating" gorm:"-:all"`
-	DeletedAt      gorm.DeletedAt `json:"-"`
-	Manufacturer   uint           `json:"manufacturer"`
-	IsHidden       time.Time      `json:"isHidden,omitempty"`
-	IsHiddenAdmin  time.Time      `json:"isHiddenAdmin,omitempty"`
-	Availability   uint           `json:"availability"`
-	KgWeight       float32        `json:"kgWeight"`
-	CmWidth        int            `json:"cmWidth"`
-	CmHeight       int            `json:"cmHeight"`
-	CmDepth        int            `json:"cmDepth"`
-	Visits         int            `json:"visits"`
+	ID                int            `json:"id" gorm:"primaryKey"`
+	Name              string         `json:"name" gorm:"size:60"`
+	Price             int            `json:"price"`
+	PriceOnline       int            `json:"priceOnline"`
+	Description       string         `json:"description" gorm:"size:160"`
+	Likes             int            `json:"likes" gorm:"-:all"`
+	Images            []ProductImage `json:"images,omitempty" gorm:"foreignKey:ID"`
+	Comments          []Comment      `json:"comments,omitempty" gorm:"-:all"`
+	OnHomeScreen      time.Time      `json:"onHomeScreen,omitempty"`
+	OnHomeScreenAdmin time.Time      `json:"onHomeScreenAdmin,omitempty"`
+	CommentCount      int            `json:"commentCount" gorm:"-:all"`
+	CommentsRating    float32        `json:"commentsRating" gorm:"-:all"`
+	DeletedAt         gorm.DeletedAt `json:"-"`
+	Manufacturer      uint           `json:"manufacturer"`
+	IsHidden          time.Time      `json:"isHidden,omitempty"`
+	IsHiddenAdmin     time.Time      `json:"isHiddenAdmin,omitempty"`
+	Availability      uint           `json:"availability"`
+	KgWeight          float32        `json:"kgWeight"`
+	CmWidth           float32        `json:"cmWidth"`
+	CmHeight          float32        `json:"cmHeight"`
+	CmDepth           float32        `json:"cmDepth"`
+	Visits            int            `json:"visits"`
 
 	/*
 		category
@@ -76,6 +77,7 @@ func (ProductModel) fromProductResume(r ProductResume) ProductModel {
 	p.Images = images
 	p.Likes = r.Likes
 	p.CommentsRating = r.Comments_rating
+	p.Manufacturer = r.Manufacturer
 
 	return p
 }
@@ -164,6 +166,7 @@ func (LikeProduct) TableName() string {
 type Comment struct {
 	Id         int            `json:"id" gorm:"primaryKey"`
 	IdUser     int            `json:"idUser"`
+	Nickname   string         `json:"nickname" gorm:"-:all"`
 	IdTarget   int            `json:"idTarget"`
 	Content    string         `json:"content"`
 	Stars      int            `json:"stars"`
@@ -232,4 +235,5 @@ type ProductResume struct {
 	Likes           int
 	Availability    uint
 	Comments_rating float32
+	Manufacturer    uint
 }

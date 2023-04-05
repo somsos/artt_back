@@ -29,7 +29,7 @@ func (BlogSSRHandler) findByMaker(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)
 	idMaker := apiHelper.GetLastNumberInParam(c, "name")
 	maker := usrServ.FindById(uint(idMaker))
-	makerBlogs := blogS.findByMaker(idMaker)
+	makerBlogs := blogS.findByMaker(uint(idMaker))
 
 	allBlogsJSONLD := BlogModelToArrayJSONLD(*makerBlogs)
 	c.HTML(

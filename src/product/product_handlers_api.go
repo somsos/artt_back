@@ -7,7 +7,6 @@ import (
 	"time"
 	"users_api/src/errorss"
 	"users_api/src/helpers"
-	"users_api/src/users"
 
 	"github.com/gin-gonic/gin"
 )
@@ -32,11 +31,6 @@ type IProductApiHadler interface {
 
 type ProductApiHadler struct {
 }
-
-var apiHelper = helpers.ApiHelper{}
-
-var usrServ users.IUserService = users.UserService{}
-var productServ = ProductService{}
 
 func (ProductApiHadler) findAll(c *gin.Context) {
 	defer apiHelper.HandleApiError(c)

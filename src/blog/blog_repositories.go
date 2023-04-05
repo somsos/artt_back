@@ -1,8 +1,8 @@
 package blog
 
 import (
-	"fmt"
 	"strings"
+	"time"
 	"users_api/src/errorss"
 
 	"github.com/sirupsen/logrus"
@@ -26,7 +26,6 @@ type IBlogRepository interface {
 	findBlogComment(idComment int) *BlogComment
 	addComment(toAdd BlogComment) BlogComment
 	deleteComment(toDel *BlogComment)
-	findByMaker(idMaker int) *[]BlogModel
 }
 
 type BlogRepository struct {
@@ -35,7 +34,10 @@ type BlogRepository struct {
 func (br BlogRepository) findAll(filter string) *[]BlogModel {
 	all := []BlogModel{}
 	dbHelper.DB.
-		Select("id", "title", "author", "id_user", "abstract", "visits", "created_at", "updated_at").
+		Select("id", "title", "author", "id_user", "abstract", "visits",
+			"created_at", "updated_at", "on_home_screen_admin", "on_home_screen",
+			"is_hidden", "is_hidden_admin",
+		).
 		Where(filter).
 		Find(&all)
 	for i := range all {
@@ -56,9 +58,9 @@ func (br BlogRepository) findAll(filter string) *[]BlogModel {
 func (pr BlogRepository) findAllForClientList(homeScreen bool) *[]BlogModel {
 
 	allBlogsResume := []BlogResume{}
-	q := `select id, title, author, abstract, created_at, updated_at, on_home_screen, likes, comments, comments_rating from blogs_resume`
+	q := `select * from blogs_resume`
 	if homeScreen {
-		q += " where on_home_screen is not null"
+		q += " where on_home_screen != '0001-01-01 00:00:00' and on_home_screen_admin != '0001-01-01 00:00:00'"
 	}
 	dbHelper.DB.Raw(q).Scan(&allBlogsResume)
 
@@ -87,17 +89,46 @@ func (BlogRepository) save(newBlog *BlogModel) *BlogModel {
 	return newBlog
 }
 
-func (BlogRepository) update(oldInfo, newInfo *BlogModel) *BlogModel {
+func (br BlogRepository) update(oldInfo, newInfo *BlogModel) *BlogModel {
 	tx := dbHelper.DB.Model(&oldInfo).Updates(&newInfo)
 	if tx.Error != nil {
 		handleTxError(tx.Error)
 	}
 
-	if newInfo.OnHomeScreen.Year() == 1 {
-		dbHelper.DB.Model(&oldInfo).Update("on_home_screen", nil)
-	}
+	br.updateBlogDate(newInfo.OnHomeScreen, "on_home_screen", oldInfo.Id)
+	br.updateBlogDate(newInfo.OnHomeScreenAdmin, "on_home_screen_admin", oldInfo.Id)
+	br.updateBlogDate(newInfo.IsHidden, "is_hidden", oldInfo.Id)
+	br.updateBlogDate(newInfo.IsHiddenAdmin, "is_hidden_admin", oldInfo.Id)
+	br.setNullToDeleteDates(oldInfo)
 
 	return oldInfo
+}
+
+func (_ BlogRepository) setNullToDeleteDates(p *BlogModel) {
+	if p.IsHidden.Year() == constants.DateToDelete {
+		p.IsHidden = time.Time{}
+	}
+
+	if p.IsHiddenAdmin.Year() == constants.DateToDelete {
+		p.IsHiddenAdmin = time.Time{}
+	}
+
+	if p.OnHomeScreen.Year() == constants.DateToDelete {
+		p.OnHomeScreen = time.Time{}
+	}
+
+	if p.OnHomeScreenAdmin.Year() == constants.DateToDelete {
+		p.OnHomeScreenAdmin = time.Time{}
+	}
+}
+
+func (_ BlogRepository) updateBlogDate(toUpdate time.Time, datePropertyName string, idProduct int) {
+	if toUpdate.Year() == constants.DateToDelete {
+		tx3 := dbHelper.DB.Exec("update blogs set "+datePropertyName+"='0001-01-01 00:00:00' where id = ?;", idProduct)
+		if tx3.Error != nil {
+			panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating blogs." + datePropertyName + ":" + tx3.Error.Error()})
+		}
+	}
 }
 
 func (br BlogRepository) delete(toDel *BlogModel) *BlogModel {
@@ -239,11 +270,6 @@ func (BlogRepository) findAllComments() []BlogComment {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error finding all blog comments"})
 	}
 	return all
-}
-
-func (br BlogRepository) findByMaker(idMaker int) *[]BlogModel {
-	blogsMaker := br.findAll("id_user = " + fmt.Sprint(idMaker))
-	return blogsMaker
 }
 
 func (pr BlogRepository) addVisit(idBlog int) {
