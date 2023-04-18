@@ -17,6 +17,7 @@
       - [Blog Comments](#blog-comments)
     - [API Orders](#api-orders)
     - [API Postal Codes](#api-postal-codes)
+    - [Tags](#tags)
   - [SSR (Server side render)](#ssr-server-side-render)
     - [Products](#products)
     - [Blogs](#blogs)
@@ -154,7 +155,7 @@ curl http://www.artesaniastlaxco_local.com:8000/api/products \
   --request "GET" | json_pp
 ```
 
-2, add a new product
+2, add a new product, add product, save product
 
 - id product will be ignored
 
@@ -164,6 +165,16 @@ curl http://www.artesaniastlaxco_local.com:8000/api/products \
   --include \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NTcxNzU4NjAsImp0aSI6Ijc5In0.F-PyYWdcBkbY-xIprWwFpH57tBjl2xRTuSgmI-F4S8s" \
   --data '{ "name":"Producto 1", "price":1001, "description":"Some product description 1" }'
+```
+
+- add product with tags
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/products \
+  --request "POST" \
+  --include \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2ODEwMTQwOTEsImp0aSI6Ijc5In0.JWUzQ46ByiU1UTlG970dJXHJ2faQ5i8envD66ttHA-A" \
+  --data '{ "name":"Producto 1", "price":1001, "description":"Some product description 1", "tags": [{"name":"madera"}, {"name":"juguete"}]}'
 ```
 
 3, update a product
@@ -185,17 +196,6 @@ curl http://www.artesaniastlaxco_local.com:8000/api/products/3 \
   --request "DELETE" \
   --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NzIwNDc4NTIsImp0aSI6IjEwMSJ9.BhgDcDbrun5fv1yEdSIndIJNj2M5vegst_gCirH6Zm4" \
   --include
-```
-
-5, Add product to homescreen, or delete product from homescreen
-
-- The request to add or remove the product from homescreen it's the same, the backend detect
-  automatically if it has to romove or add.
-
-```r
-curl http://www.artesaniastlaxco_local.com:8000/api/products/1/onHomeScreen --request "PUT" \
-  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjE2NjE5ODUsImp0aSI6Ijc5In0.-g8Dk7ynvbBPugoZSRZ1hww4VuxIf5EFxni6Jph1mq8" 
-
 ```
 
 6, Get products by manufacturer
@@ -610,6 +610,35 @@ and then transformaed to a linux format with `iconv --from-code=ISO-8859-15 orig
 ```r
 curl http://www.artesaniastlaxco_local.com:8000/postalCode/90250 --request "GET" \
   | json_pp
+```
+
+### Tags
+
+1, find all tags
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/tags --request "GET"
+```
+
+2, save tag
+
+- Required admin or products role
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/tags \
+  --request "POST" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2ODE0NjAzMDcsImp0aSI6Ijc5In0.KRwzqREjeTs0HyslBqYvPVuwzCFZM6auOJnBRAgNYJA" \
+  --data '{"id":1,"name":"madera"}'
+```
+
+2, delete tag
+
+- Required admin or products role
+
+```r
+curl http://www.artesaniastlaxco_local.com:8000/api/tags/1 \
+  --request "DELETE" \
+  --header "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2ODE0NjAzMDcsImp0aSI6Ijc5In0.KRwzqREjeTs0HyslBqYvPVuwzCFZM6auOJnBRAgNYJA"
 ```
 
 ## SSR (Server side render)

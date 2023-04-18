@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"time"
+	"users_api/src/tags"
 )
 
 type ProductJSONLD struct {
@@ -23,6 +24,7 @@ type ProductJSONLD struct {
 	Width           string          `json:"width"`
 	Height          string          `json:"height"`
 	Depth           string          `json:"depth"`
+	Tags            []tags.Tag      `json:"tags"`
 }
 
 func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
@@ -58,6 +60,7 @@ func ProductModelToArrayJSONLD(products []ProductModel) ProductsWrapperJSONLD {
 			Width:           fmt.Sprintf("%.2f cm", p.CmWidth),
 			Height:          fmt.Sprintf("%.2f cm", p.CmHeight),
 			Depth:           fmt.Sprintf("%.2f cm", p.CmDepth),
+			Tags:            p.Tags,
 		}
 
 		productListA = append(productListA, newProduct)
@@ -109,6 +112,7 @@ func ProductModelToJSONLD(p *ProductModel, fromList bool) ProductJSONLD {
 		Width:           fmt.Sprintf("%.1f cm", p.CmWidth),
 		Height:          fmt.Sprintf("%.1f cm", p.CmHeight),
 		Depth:           fmt.Sprintf("%.1f cm", p.CmDepth),
+		Tags:            p.Tags,
 	}
 
 	if !fromList {

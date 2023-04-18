@@ -7,6 +7,7 @@ import (
 	"users_api/src/home"
 	"users_api/src/orders"
 	"users_api/src/product"
+	"users_api/src/tags"
 	"users_api/src/users"
 
 	"github.com/gin-gonic/gin"
@@ -44,6 +45,7 @@ func main() {
 	blog.LinkDependencies(dbHelper, constants)
 	orders.LinkDependencies(dbHelper, emailSender, constants)
 	home.LinkDependencies(&constants, dbHelper)
+	tags.LinkDependencies(dbHelper, &helpers.ApiHelper{}, users.UserService{})
 
 	gin.SetMode(gin.DebugMode)
 
@@ -69,6 +71,7 @@ func main() {
 	product.AddApiRoutes(router, constants.ApiPrefix)
 	blog.AddApiRoutes(router, constants.ApiPrefix)
 	orders.AddApiRoutes(router, constants.ApiPrefix)
+	tags.AddApiRoutes(router, constants.ApiPrefix)
 
 	//Setup server side rendering
 	templates := []helpers.TemplateModel{}

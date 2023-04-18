@@ -25,6 +25,11 @@ func (ApiHelper) GetIntParam(c *gin.Context, paramName string) int {
 	return id
 }
 
+func (t ApiHelper) GetUIntParam(c *gin.Context, paramName string) uint {
+	id := t.GetIntParam(c, paramName)
+	return uint(id)
+}
+
 func (ApiHelper) GetLastNumberInParam(c *gin.Context, paramName string) int {
 	name := c.Param(paramName)
 	nameSplit := strings.Split(name, "-")

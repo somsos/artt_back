@@ -6,7 +6,9 @@ import (
 	"users_api/src/errorss"
 
 	"github.com/sirupsen/logrus"
+	gorm "gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"gorm.io/gorm/logger"
 )
 
 type ProductRepository struct{}
@@ -16,6 +18,13 @@ const _IMAGE_ASO = "Image"
 func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 	allProducts := []ProductModel{}
 	dbHelper.DB.Order("id").Where(filter).Find(&allProducts)
+
+	for i := range allProducts {
+		logrus.Info("Searching tags of product: ", allProducts[i].ID)
+		dbHelper.DB.Session(&gorm.Session{Logger: logger.Default.LogMode(logger.Silent)}).
+			Model(&allProducts[i]).Association("Tags").Find(&allProducts[i].Tags)
+	}
+
 	pr.cleanRepitedOnHomeScreen(&allProducts)
 
 	for i := range allProducts {
@@ -41,7 +50,7 @@ func (pr ProductRepository) findAll(filter string) *[]ProductModel {
 func (pr ProductRepository) findAllProductResume(homeScreen bool, idMaker uint) *[]ProductModel {
 
 	allProductsResume := []ProductResume{}
-	q := "SELECT id, name, description, price_online, comments, images, likes, availability, comments_rating, manufacturer FROM products_resume "
+	q := "SELECT id, name, description, price_online, comments, images, likes, availability, comments_rating, manufacturer, tags FROM products_resume "
 	if homeScreen {
 		q += "WHERE on_home_screen != '0001-01-01 00:00:00' AND on_home_screen_admin != '0001-01-01 00:00:00'"
 	}
@@ -171,6 +180,8 @@ func (pr ProductRepository) update(oldInfo, newInfo *ProductModel) *ProductModel
 	if tx1.Error != nil {
 		panic(errorss.ErrorResponseModel{HttpStatus: 500, Cause: "Error updating product" + tx1.Error.Error()})
 	}
+
+	dbHelper.DB.Model(&oldInfo).Association("Tags").Replace(newInfo.Tags)
 
 	pr.updateProductDate(newInfo.OnHomeScreen, "on_home_screen", oldInfo.ID)
 	pr.updateProductDate(newInfo.OnHomeScreenAdmin, "on_home_screen_admin", oldInfo.ID)

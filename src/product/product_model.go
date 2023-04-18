@@ -5,6 +5,7 @@ import (
 	"math"
 	"time"
 	"users_api/src/errorss"
+	"users_api/src/tags"
 
 	"gorm.io/gorm"
 )
@@ -32,6 +33,7 @@ type ProductModel struct {
 	CmHeight          float32        `json:"cmHeight"`
 	CmDepth           float32        `json:"cmDepth"`
 	Visits            int            `json:"visits"`
+	Tags              []tags.Tag     `json:"tags" gorm:"many2many:products_tags;foreignKey:id;joinForeignKey:id_product;References:id;joinReferences:id_tag"`
 
 	/*
 		category
@@ -65,6 +67,7 @@ func (ProductModel) FindOnArray(products []ProductModel, IdProduct int) ProductM
 func (ProductModel) fromProductResume(r ProductResume) ProductModel {
 	comments := new(Comment).fromConcatIds(r.Comments)
 	images := new(ProductImage).fromConcatIds(r.Images)
+	tags := new(tags.Tag).FromConcat(r.Tags)
 
 	p := ProductModel{}
 	p.ID = r.Id
@@ -78,6 +81,7 @@ func (ProductModel) fromProductResume(r ProductResume) ProductModel {
 	p.Likes = r.Likes
 	p.CommentsRating = r.Comments_rating
 	p.Manufacturer = r.Manufacturer
+	p.Tags = tags
 
 	return p
 }
@@ -236,4 +240,5 @@ type ProductResume struct {
 	Availability    uint
 	Comments_rating float32
 	Manufacturer    uint
+	Tags            string
 }
