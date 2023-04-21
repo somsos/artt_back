@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"users_api/src/blog"
+	"users_api/src/feedback"
 	"users_api/src/helpers"
 	"users_api/src/home"
 	"users_api/src/orders"
@@ -40,12 +41,14 @@ func main() {
 	var emailSender *helpers.EmailSender = helpers.NewEmailSender(constants)
 
 	//Pass dependencies to modules
+	apiHelper := &helpers.ApiHelper{}
 	users.LinkDependencies(dbHelper)
 	product.LinkDependencies(dbHelper, constants)
 	blog.LinkDependencies(dbHelper, constants)
 	orders.LinkDependencies(dbHelper, emailSender, constants)
 	home.LinkDependencies(&constants, dbHelper)
-	tags.LinkDependencies(dbHelper, &helpers.ApiHelper{}, users.UserService{})
+	tags.LinkDependencies(dbHelper, apiHelper, users.UserService{})
+	feedback.LinkDependencies(dbHelper, apiHelper)
 
 	gin.SetMode(gin.DebugMode)
 
@@ -72,6 +75,7 @@ func main() {
 	blog.AddApiRoutes(router, constants.ApiPrefix)
 	orders.AddApiRoutes(router, constants.ApiPrefix)
 	tags.AddApiRoutes(router, constants.ApiPrefix)
+	feedback.AddApiRoutes(router, constants.ApiPrefix)
 
 	//Setup server side rendering
 	templates := []helpers.TemplateModel{}
